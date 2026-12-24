@@ -1,0 +1,1337 @@
+\newpage
+\section{Phân tích use case}\label{sec:thietke}
+\subsection{UC đăng ký giảng viên hướng dẫn}
+\subsubsection*{1. Sơ đồ tuần tự của UC đăng ký giảng viên hướng dẫn}
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{sv}{Sinh viên}
+\newinst[3]{ui}{\sdl{Giao diện đăng ký}{RegistrationUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển đăng ký}{RegistrationController}}
+\newinst[2.2]{chk}{\sdl{Kiểm tra điều kiện}{EligibilityChecker}}
+\newinst[2.2]{rd}{\sdl{Đợt đồ án}{ThesisRound}}
+\newinst[2.2]{rq}{\sdl{Đăng ký hướng dẫn}{SupervisionRequest}}
+\newinst[2.2]{nt}{\sdl{Dịch vụ thông báo}{NotificationService}}
+\begin{call}{sv}{Mở chức năng đăng ký}{ui}{Danh sách giảng viên}
+\begin{call}{ui}{Yêu cầu mở đăng ký}{ctl}{Danh sách giảng viên}
+\begin{call}{ctl}{Còn thời gian đăng ký?}{rd}{Còn hạn}\end{call}
+\begin{call}{ctl}{Kiểm tra số tín chỉ còn lại}{chk}{Đủ điều kiện}\end{call}
+\begin{call}{ctl}{Đã có đăng ký chờ duyệt?}{rq}{Chưa có}\end{call}
+\begin{call}{ctl}{Lấy giảng viên còn hạn mức}{rd}{Danh sách}\end{call}
+\end{call}
+\end{call}
+\begin{call}{sv}{Chọn giảng viên, nhập lời nhắn, gửi}{ui}{Gửi thành công}
+\begin{call}{ui}{Gửi đăng ký}{ctl}{Đăng ký mới}
+\begin{call}{ctl}{Kiểm tra lại hạn mức}{rd}{Còn chỗ}\end{call}
+\begin{call}{ctl}{Tạo đăng ký (Chờ duyệt)}{rq}{Đăng ký}\end{call}
+\begin{call}{ctl}{Báo giảng viên có đăng ký mới}{nt}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC đăng ký giảng viên hướng dẫn}
+    \label{fig:seq-uc01}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence đăng ký} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence đăng ký} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Sinh viên} &
+Mở chức năng đăng ký, chọn giảng viên, nhập lời nhắn và xác nhận gửi & \\
+\hline
+
+boundary &
+\textbf{RegistrationUI} &
+Màn hình đăng ký: gửi yêu cầu tới controller; hiển thị danh sách giảng viên còn hạn mức, lý do không đăng ký được, lỗi và kết quả &
+\textbf{Methods:}
+\newline -- \texttt{openRegistration\allowbreak(studentId)}
+\newline -- \texttt{submitRequest\allowbreak(studentId, lecturerId, message)}
+\newline -- \texttt{showLecturerList\allowbreak(lecturers)}
+\newline -- \texttt{showNotAvailable\allowbreak(reason)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(request)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{studentId}, \texttt{selectedLecturerId}, \texttt{message}. \\
+\hline
+
+controller &
+\textbf{Registration\-Controller} &
+Điều phối đăng ký: kiểm tra thời gian đăng ký, điều kiện làm đồ án, đăng ký đang có và hạn mức; tạo đăng ký và gửi thông báo &
+\textbf{Methods:}
+\newline -- \texttt{openRegistration\allowbreak(studentId)}
+\newline -- \texttt{submitRequest\allowbreak(studentId, lecturerId, message)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{EligibilityChecker}, \texttt{NotificationService}. \\
+\hline
+
+controller (service) &
+\textbf{Eligibility\-Checker} &
+Thực hiện UC21: so số tín chỉ còn lại với ngưỡng trong tệp cấu hình &
+\textbf{Methods:}
+\newline -- \texttt{checkEligibility\allowbreak(studentId, roundId): bool}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{creditThreshold} (đọc từ cấu hình, mặc định 8). \\
+\hline
+
+entity &
+\textbf{ThesisRound} &
+Đợt đồ án: cho biết đang trong thời gian đăng ký hay không và hạn mức hướng dẫn của từng giảng viên &
+\textbf{Methods:}
+\newline -- \texttt{isRegistrationOpen\allowbreak(now): bool}
+\newline -- \texttt{getLecturersWithQuota\allowbreak(): List<Lecturer>}
+\newline -- \texttt{hasQuota\allowbreak(lecturerId): bool}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{roundId}, \texttt{name}, \texttt{milestones: List<Milestone>}, \texttt{quotas: Map<lecturerId, SupervisionQuota>}. \\
+\hline
+
+entity &
+\textbf{Student} &
+Sinh viên đăng ký, cung cấp số tín chỉ còn lại &
+\textbf{Methods:}
+\newline -- \texttt{getRemainingCredits\allowbreak(roundId): int}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{studentId}, \texttt{fullName}, \texttt{email}, \texttt{remainingCredits}. \\
+\hline
+
+entity &
+\textbf{Supervision\-Request} &
+Đăng ký hướng dẫn, được tạo ở trạng thái Chờ duyệt &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, lecturerId, message): SupervisionRequest}
+\newline -- \texttt{hasActiveRequest\allowbreak(studentId, roundId): bool}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{requestId}, \texttt{studentId}, \texttt{lecturerId}, \texttt{roundId}, \texttt{message}, \texttt{status} (PENDING/\allowbreak APPROVED/\allowbreak REJECTED), \texttt{createdAt}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Gửi thông báo có đăng ký mới cho giảng viên &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientId, type, payload)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{RegistrationUI $\rightarrow$ RegistrationController}: gửi yêu cầu mở chức năng và gửi đăng ký. \\
+  \textit{Dependency}
+
+  \item \textbf{RegistrationController $\rightarrow$ EligibilityChecker}: gọi kiểm tra điều kiện làm đồ án (UC21). \\
+  \textit{Dependency}
+
+  \item \textbf{EligibilityChecker $\rightarrow$ Student}: đọc số tín chỉ còn lại. \\
+  \textit{Dependency}
+
+  \item \textbf{RegistrationController $\rightarrow$ ThesisRound}: kiểm tra thời gian đăng ký và hạn mức giảng viên. \\
+  \textit{Association}
+
+  \item \textbf{ThesisRound $\rightarrow$ SupervisionQuota}: một đợt quản lý hạn mức của nhiều giảng viên. \\
+  \textit{Aggregation}
+
+  \item \textbf{RegistrationController $\rightarrow$ SupervisionRequest}: tạo đăng ký mới. \\
+  \textit{Creates}
+
+  \item \textbf{SupervisionRequest $\rightarrow$ Student, Lecturer}: mỗi đăng ký thuộc một sinh viên và gửi tới một giảng viên. \\
+  \textit{Association}
+
+  \item \textbf{RegistrationController $\rightarrow$ NotificationService}: gửi thông báo cho giảng viên. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC duyệt đăng ký hướng dẫn}
+\subsubsection*{1. Sơ đồ tuần tự của UC duyệt đăng ký hướng dẫn}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{gv}{\shortstack{Giảng viên\\hướng dẫn}}
+\newinst[3]{ui}{\sdl{Giao diện duyệt}{RequestReviewUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển đăng ký}{RegistrationController}}
+\newinst[2.2]{rq}{\sdl{Đăng ký hướng dẫn}{SupervisionRequest}}
+\newinst[2.2]{rd}{\sdl{Đợt đồ án}{ThesisRound}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{cb}{\sdl{Box chat}{ChatBox}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\newinst[2.2]{lg}{\sdl{Nhật ký}{AuditLogger}}
+\begin{call}{gv}{Mở danh sách chờ duyệt}{ui}{Danh sách đăng ký}
+\begin{call}{ui}{Lấy đăng ký chờ duyệt}{ctl}{Danh sách}
+\begin{call}{ctl}{Tìm đăng ký chờ duyệt của GV}{rq}{Danh sách}\end{call}
+\end{call}
+\end{call}
+\begin{call}{gv}{Chọn đăng ký, chấp nhận hoặc từ chối}{ui}{Kết quả}
+\begin{call}{ui}{Gửi quyết định}{ctl}{Kết quả}
+\begin{sdblock}{Alt}{[Chấp nhận]}
+\begin{call}{ctl}{Còn hạn mức?}{rd}{Còn chỗ}\end{call}
+\begin{call}{ctl}{Chuyển sang Đã duyệt}{rq}{}\end{call}
+\begin{call}{ctl}{Tăng số SV đã nhận}{rd}{}\end{call}
+\begin{call}{ctl}{Tạo đồ án}{th}{Đồ án}\end{call}
+\begin{call}{ctl}{Tạo box chat SV và GVHD}{cb}{Box chat}\end{call}
+\end{sdblock}
+\begin{sdblock}{Alt}{[Từ chối, bắt buộc ghi lý do]}
+\begin{call}{ctl}{Chuyển sang Từ chối}{rq}{}\end{call}
+\end{sdblock}
+\begin{call}{ctl}{Báo kết quả cho sinh viên}{nt}{}\end{call}
+\begin{call}{ctl}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC duyệt đăng ký hướng dẫn}
+    \label{fig:seq-uc02}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence duyệt đăng ký} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence duyệt đăng ký} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Giảng viên hướng dẫn} &
+Xem đăng ký chờ duyệt, chọn Chấp nhận hoặc Từ chối kèm lý do & \\
+\hline
+
+boundary &
+\textbf{RequestReviewUI} &
+Màn hình duyệt: hiển thị danh sách đăng ký, gửi quyết định của giảng viên &
+\textbf{Methods:}
+\newline -- \texttt{showRequests\allowbreak(requests)}
+\newline -- \texttt{showRequestDetail\allowbreak(request)}
+\newline -- \texttt{approve\allowbreak(requestId)}
+\newline -- \texttt{reject\allowbreak(requestId, reason)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{lecturerId}, \texttt{selectedRequestId}. \\
+\hline
+
+controller &
+\textbf{Registration\-Controller} &
+Dùng chung với UC01: điều phối duyệt hoặc từ chối; khi duyệt thì tạo đồ án và box chat &
+\textbf{Methods:}
+\newline -- \texttt{getPendingRequests\allowbreak(lecturerId)}
+\newline -- \texttt{getRequestDetail\allowbreak(requestId, lecturerId)}
+\newline -- \texttt{approve\allowbreak(requestId, lecturerId)}
+\newline -- \texttt{reject\allowbreak(requestId, reason)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{NotificationService}, \texttt{AuditLogger}. \\
+\hline
+
+entity &
+\textbf{Supervision\-Request} &
+Đăng ký được chuyển sang Đã duyệt hoặc Từ chối &
+\textbf{Methods:}
+\newline -- \texttt{findPendingByLecturer\allowbreak(lecturerId): List<SupervisionRequest>}
+\newline -- \texttt{getById\allowbreak(requestId): SupervisionRequest}
+\newline -- \texttt{approve\allowbreak()}
+\newline -- \texttt{reject\allowbreak(reason)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{status}, \texttt{rejectReason}, \texttt{decidedAt}. \\
+\hline
+
+entity &
+\textbf{ThesisRound} &
+Kiểm tra và cập nhật số sinh viên giảng viên đã nhận &
+\textbf{Methods:}
+\newline -- \texttt{hasQuota\allowbreak(lecturerId): bool}
+\newline -- \texttt{increaseSupervisedCount\allowbreak(lecturerId)} \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Đồ án được tạo khi đăng ký được duyệt &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, supervisorId): Thesis}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{thesisId}, \texttt{studentId}, \texttt{supervisorId}, \texttt{reviewerId}, \texttt{committeeId}, \texttt{officialTitle}, \texttt{status}. \\
+\hline
+
+entity &
+\textbf{ChatBox} &
+Box chat sinh viên -- giảng viên hướng dẫn &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, lecturerId, thesisId): ChatBox}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{chatId}, \texttt{thesisId}, \texttt{memberIds} (đúng 2), \texttt{readOnly}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo kết quả duyệt cho sinh viên &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientId, type, payload)} \\
+\hline
+
+controller (service) &
+\textbf{AuditLogger} &
+Ghi nhật ký thao tác duyệt, từ chối &
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{entries: List<AuditLog>}. \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{RequestReviewUI $\rightarrow$ RegistrationController}: gửi quyết định duyệt hoặc từ chối. \\
+  \textit{Dependency}
+
+  \item \textbf{RegistrationController $\rightarrow$ SupervisionRequest}: truy xuất và cập nhật trạng thái đăng ký. \\
+  \textit{Association}
+
+  \item \textbf{RegistrationController $\rightarrow$ ThesisRound}: kiểm tra và cập nhật hạn mức. \\
+  \textit{Association}
+
+  \item \textbf{RegistrationController $\rightarrow$ Thesis}: tạo đồ án khi duyệt. \\
+  \textit{Creates}
+
+  \item \textbf{RegistrationController $\rightarrow$ ChatBox}: tạo box chat sinh viên -- giảng viên hướng dẫn. \\
+  \textit{Creates}
+
+  \item \textbf{Thesis $\rightarrow$ ChatBox}: một đồ án có tối đa 2 box chat (với giảng viên hướng dẫn và với giảng viên phản biện). \\
+  \textit{Composition}
+
+  \item \textbf{RegistrationController $\rightarrow$ NotificationService, AuditLogger}: gửi thông báo và ghi nhật ký. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC nộp báo cáo từng đợt}
+\subsubsection*{1. Sơ đồ tuần tự của UC nộp báo cáo từng đợt}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{sv}{Sinh viên}
+\newinst[3]{ui}{\sdl{Giao diện nộp bài}{SubmissionUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển nộp bài}{SubmissionController}}
+\newinst[2.2]{rd}{\sdl{Đợt đồ án}{ThesisRound}}
+\newinst[2.2]{pc}{\sdl{Nhận xét đợt}{ProgressComment}}
+\newinst[2.2]{fs}{\sdl{Lưu trữ tệp}{FileStorage}}
+\newinst[2.2]{sb}{\sdl{Bài nộp}{Submission}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\begin{call}{sv}{Chọn đợt, nhập tóm tắt, đính kèm tệp}{ui}{Nộp thành công}
+\begin{call}{ui}{Gửi bài nộp}{ctl}{Bài nộp}
+\begin{call}{ctl}{Lấy hạn nộp của đợt}{rd}{Hạn nộp}\end{call}
+\begin{callself}{ctl}{So với thời điểm hiện tại}{Chưa hết hạn}\end{callself}
+\begin{call}{ctl}{Nhận xét đợt đã công bố?}{pc}{Chưa}\end{call}
+\begin{call}{ctl}{Kiểm tra định dạng, dung lượng}{fs}{Hợp lệ}\end{call}
+\begin{call}{ctl}{Lưu tệp}{fs}{Tham chiếu tệp}\end{call}
+\begin{call}{ctl}{Tạo hoặc thay bản nộp chính thức}{sb}{Bản nộp}\end{call}
+\begin{call}{ctl}{Báo GVHD có bài nộp mới}{nt}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC nộp báo cáo từng đợt}
+    \label{fig:seq-uc04}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence nộp báo cáo} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence nộp báo cáo} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Sinh viên} &
+Chọn đợt đánh giá, nhập tóm tắt, đính kèm tệp và xác nhận nộp & \\
+\hline
+
+boundary &
+\textbf{SubmissionUI} &
+Màn hình nộp báo cáo: gửi bài nộp tới controller, hiển thị lỗi và kết quả &
+\textbf{Methods:}
+\newline -- \texttt{submit\allowbreak(studentId, thesisId, period, summary, files)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(submission)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{thesisId}, \texttt{period}, \texttt{summary}, \texttt{files}. \\
+\hline
+
+controller &
+\textbf{Submission\-Controller} &
+Kiểm tra hạn nộp, trạng thái nhận xét của đợt và tệp; lưu bản nộp; báo cho giảng viên hướng dẫn &
+\textbf{Methods:}
+\newline -- \texttt{submit\allowbreak(studentId, thesisId, period, summary, files)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{FileStorage}, \texttt{NotificationService}. \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Cho biết đồ án và giảng viên hướng dẫn cần báo &
+\textbf{Methods:}
+\newline -- \texttt{getThesis\allowbreak(thesisId): Thesis}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{thesisId}, \texttt{studentId}, \texttt{supervisorId}. \\
+\hline
+
+entity &
+\textbf{ThesisRound} &
+Cung cấp hạn nộp của từng đợt &
+\textbf{Methods:}
+\newline -- \texttt{getDeadline\allowbreak(period): DateTime}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{milestones: List<Milestone>}. \\
+\hline
+
+entity &
+\textbf{Progress\-Comment} &
+Cho biết đợt đã có nhận xét công bố hay chưa &
+\textbf{Methods:}
+\newline -- \texttt{isPublished\allowbreak(thesisId, period): bool} \\
+\hline
+
+controller (service) &
+\textbf{FileStorage} &
+Kiểm tra và lưu tệp đính kèm &
+\textbf{Methods:}
+\newline -- \texttt{validate\allowbreak(files): bool}
+\newline -- \texttt{store\allowbreak(files): List<FileRef>}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{allowedTypes}, \texttt{maxFileSize} (đọc từ cấu hình). \\
+\hline
+
+entity &
+\textbf{Submission} &
+Bản nộp của đợt; bản nộp sau cùng thay thế bản trước và là bản chính thức &
+\textbf{Methods:}
+\newline -- \texttt{createOrReplace\allowbreak(thesisId, period, summary, fileRefs, now): Submission}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{submissionId}, \texttt{thesisId}, \texttt{period} (1 hoặc 2), \texttt{summary}, \texttt{fileRefs}, \texttt{submittedAt}, \texttt{isOfficial}. \\
+\hline
+
+entity/DTO &
+\textbf{FileRef} &
+Thông tin một tệp đã lưu &
+\textbf{Properties:} \texttt{fileId}, \texttt{fileName}, \texttt{size}, \texttt{path}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo có bài nộp mới cho giảng viên hướng dẫn &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientId, type, payload)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{SubmissionUI $\rightarrow$ SubmissionController}: gửi bài nộp. \\
+  \textit{Dependency}
+
+  \item \textbf{SubmissionController $\rightarrow$ ThesisRound}: đọc hạn nộp của đợt. \\
+  \textit{Dependency}
+
+  \item \textbf{SubmissionController $\rightarrow$ ProgressComment}: kiểm tra nhận xét của đợt đã công bố chưa. \\
+  \textit{Dependency}
+
+  \item \textbf{SubmissionController $\rightarrow$ FileStorage}: kiểm tra và lưu tệp. \\
+  \textit{Dependency}
+
+  \item \textbf{SubmissionController $\rightarrow$ Submission}: tạo hoặc thay thế bản nộp. \\
+  \textit{Creates}
+
+  \item \textbf{Thesis $\rightarrow$ Submission}: một đồ án có nhiều bản nộp theo từng đợt. \\
+  \textit{Composition}
+
+  \item \textbf{Submission $\rightarrow$ FileRef}: một bản nộp gồm một hoặc nhiều tệp. \\
+  \textit{Composition}
+
+  \item \textbf{SubmissionController $\rightarrow$ NotificationService}: gửi thông báo. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC nhận xét từng đợt}
+\subsubsection*{1. Sơ đồ tuần tự của UC nhận xét từng đợt}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{gv}{\shortstack{Giảng viên\\hướng dẫn}}
+\newinst[3]{ui}{\sdl{Giao diện nhận xét}{ProgressReviewUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển nhận xét}{ProgressCommentController}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{rd}{\sdl{Đợt đồ án}{ThesisRound}}
+\newinst[2.2]{sb}{\sdl{Bài nộp}{Submission}}
+\newinst[2.2]{pc}{\sdl{Nhận xét đợt}{ProgressComment}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\begin{call}{gv}{Mở đợt đánh giá của sinh viên}{ui}{Bài nộp của đợt}
+\begin{call}{ui}{Mở đợt đánh giá}{ctl}{Bài nộp}
+\begin{call}{ctl}{Có phải GVHD?}{th}{Đúng}\end{call}
+\begin{call}{ctl}{Lấy hạn đánh giá}{rd}{Hạn}\end{call}
+\begin{call}{ctl}{Lấy bản nộp chính thức}{sb}{Bản nộp (có thể trống)}\end{call}
+\end{call}
+\end{call}
+\begin{call}{gv}{Nhập nhận xét, chọn Công bố}{ui}{Đã công bố}
+\begin{call}{ui}{Công bố nhận xét}{ctl}{}
+\begin{call}{ctl}{Lưu và khóa nhận xét}{pc}{}\end{call}
+\begin{call}{ctl}{Báo sinh viên có nhận xét mới}{nt}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC nhận xét từng đợt}
+    \label{fig:seq-uc05}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence nhận xét} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence nhận xét} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Giảng viên hướng dẫn} &
+Mở đợt đánh giá, đọc bài nộp, nhập nhận xét, lưu nháp hoặc công bố & \\
+\hline
+
+boundary &
+\textbf{Progress\-ReviewUI} &
+Màn hình nhận xét: hiển thị bài nộp của đợt, gửi nhận xét tới controller &
+\textbf{Methods:}
+\newline -- \texttt{showSubmission\allowbreak(submission)}
+\newline -- \texttt{saveDraft\allowbreak(thesisId, period, content)}
+\newline -- \texttt{publish\allowbreak(thesisId, period, content)}
+\newline -- \texttt{showSaved\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{thesisId}, \texttt{period}, \texttt{content}. \\
+\hline
+
+controller &
+\textbf{Progress\-Comment\-Controller} &
+Kiểm tra quyền và hạn đánh giá; lưu nháp hoặc công bố nhận xét; báo cho sinh viên &
+\textbf{Methods:}
+\newline -- \texttt{openPeriod\allowbreak(thesisId, period, lecturerId)}
+\newline -- \texttt{saveDraft\allowbreak(thesisId, period, content)}
+\newline -- \texttt{publish\allowbreak(thesisId, period, content)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{NotificationService}. \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Xác nhận giảng viên là người hướng dẫn đồ án &
+\textbf{Methods:}
+\newline -- \texttt{getThesis\allowbreak(thesisId): Thesis} (trả về \texttt{supervisorId}, \texttt{studentId}). \\
+\hline
+
+entity &
+\textbf{ThesisRound} &
+Cung cấp hạn đánh giá của từng đợt &
+\textbf{Methods:}
+\newline -- \texttt{getReviewDeadline\allowbreak(period): DateTime} \\
+\hline
+
+entity &
+\textbf{Submission} &
+Bản nộp chính thức của đợt (có thể không có) &
+\textbf{Methods:}
+\newline -- \texttt{findOfficial\allowbreak(thesisId, period): Submission} \\
+\hline
+
+entity &
+\textbf{Progress\-Comment} &
+Nhận xét của đợt; khi công bố thì bị khóa &
+\textbf{Methods:}
+\newline -- \texttt{saveDraft\allowbreak(content)}
+\newline -- \texttt{publish\allowbreak(content, now)}
+\newline -- \texttt{isPublished\allowbreak(): bool}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{commentId}, \texttt{thesisId}, \texttt{period}, \texttt{content}, \texttt{status} (DRAFT/\allowbreak PUBLISHED), \texttt{studentSubmitted: bool}, \texttt{publishedAt}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo có nhận xét mới cho sinh viên &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientId, type, payload)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{ProgressReviewUI $\rightarrow$ ProgressCommentController}: gửi yêu cầu mở đợt, lưu nháp, công bố. \\
+  \textit{Dependency}
+
+  \item \textbf{ProgressCommentController $\rightarrow$ Thesis}: kiểm tra quyền hướng dẫn. \\
+  \textit{Dependency}
+
+  \item \textbf{ProgressCommentController $\rightarrow$ ThesisRound}: đọc hạn đánh giá. \\
+  \textit{Dependency}
+
+  \item \textbf{ProgressCommentController $\rightarrow$ Submission}: lấy bản nộp chính thức. \\
+  \textit{Dependency}
+
+  \item \textbf{ProgressCommentController $\rightarrow$ ProgressComment}: tạo và cập nhật nhận xét. \\
+  \textit{Association}
+
+  \item \textbf{Thesis $\rightarrow$ ProgressComment}: mỗi đồ án có đúng 2 nhận xét đợt. \\
+  \textit{Composition}
+
+  \item \textbf{ProgressComment $\rightarrow$ Submission}: nhận xét gắn với bản nộp của đợt, có thể không có bản nộp (0..1). \\
+  \textit{Association}
+
+  \item \textbf{ProgressCommentController $\rightarrow$ NotificationService}: gửi thông báo. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC xác nhận điều kiện bảo vệ}
+\subsubsection*{1. Sơ đồ tuần tự của UC xác nhận điều kiện bảo vệ}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{gv}{\shortstack{Giảng viên\\hướng dẫn}}
+\newinst[3]{ui}{\sdl{Giao diện xác nhận}{DefenseApprovalUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển xác nhận}{DefenseEligibilityController}}
+\newinst[2.2]{sc}{\sdl{Điều khiển nhập điểm}{ScoreController}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{fr}{\sdl{Báo cáo cuối}{FinalReport}}
+\newinst[2.2]{pc}{\sdl{Nhận xét đợt}{ProgressComment}}
+\newinst[2.2]{sp}{\sdl{Điểm hướng dẫn}{SupervisorScore}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\newinst[2.2]{lg}{\sdl{Nhật ký}{AuditLogger}}
+\begin{call}{gv}{Mở hồ sơ đồ án}{ui}{Báo cáo cuối, 2 nhận xét}
+\begin{call}{ui}{Mở đồ án}{ctl}{Hồ sơ}
+\begin{call}{ctl}{Có phải GVHD?}{th}{Đúng}\end{call}
+\begin{call}{ctl}{Lấy báo cáo cuối}{fr}{Báo cáo}\end{call}
+\begin{call}{ctl}{Lấy 2 nhận xét đã công bố}{pc}{Nhận xét}\end{call}
+\end{call}
+\end{call}
+\begin{call}{gv}{Chọn Đồng ý cho bảo vệ}{ui}{Đã xác nhận}
+\begin{call}{ui}{Gửi quyết định đồng ý}{ctl}{}
+\begin{call}{ctl}{Chuyển sang Đủ điều kiện bảo vệ}{th}{}\end{call}
+\begin{call}{ctl}{Báo sinh viên và quản trị}{nt}{}\end{call}
+\begin{call}{ctl}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\begin{sdblock}{Opt}{[Nhập điểm hướng dẫn ngay]}
+\begin{call}{gv}{Nhập điểm (0 đến 10)}{ui}{Đã lưu điểm}
+\begin{call}{ui}{Lưu điểm hướng dẫn}{sc}{}
+\begin{call}{sc}{Tạo điểm hướng dẫn}{sp}{}\end{call}
+\begin{call}{sc}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\end{sdblock}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC xác nhận điều kiện bảo vệ}
+    \label{fig:seq-uc09}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence xác nhận bảo vệ} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence xác nhận bảo vệ} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Giảng viên hướng dẫn} &
+Xem hồ sơ, chọn Đồng ý hoặc Không đồng ý (kèm lý do), có thể nhập luôn điểm hướng dẫn & \\
+\hline
+
+boundary &
+\textbf{Defense\-ApprovalUI} &
+Màn hình xác nhận: hiển thị báo cáo cuối và nhận xét hai đợt, gửi quyết định và điểm &
+\textbf{Methods:}
+\newline -- \texttt{showDossier\allowbreak(finalReport, comments)}
+\newline -- \texttt{approve\allowbreak(thesisId)}
+\newline -- \texttt{reject\allowbreak(thesisId, reason)}
+\newline -- \texttt{enterScore\allowbreak(value)}
+\newline -- \texttt{showScoreSaved\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{thesisId}, \texttt{decision}, \texttt{reason}. \\
+\hline
+
+controller &
+\textbf{Defense\-Eligibility\-Controller} &
+Kiểm tra quyền, lấy hồ sơ, cập nhật trạng thái đồ án, gửi thông báo, ghi nhật ký &
+\textbf{Methods:}
+\newline -- \texttt{openThesis\allowbreak(thesisId, lecturerId)}
+\newline -- \texttt{approve\allowbreak(thesisId, lecturerId)}
+\newline -- \texttt{reject\allowbreak(thesisId, lecturerId, reason)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{NotificationService}, \texttt{AuditLogger}. \\
+\hline
+
+controller &
+\textbf{ScoreController} &
+Thực hiện UC14 khi được mở rộng (\textless\textless extend\textgreater\textgreater): xác định loại điểm theo vai trò và lưu điểm &
+\textbf{Methods:}
+\newline -- \texttt{enterScore\allowbreak(thesisId, lecturerId, value)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{AuditLogger}. \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Đồ án chuyển sang Đủ điều kiện bảo vệ hoặc Không được bảo vệ &
+\textbf{Methods:}
+\newline -- \texttt{getThesis\allowbreak(thesisId): Thesis} (trả về \texttt{supervisorId}, \texttt{studentId})
+\newline -- \texttt{markEligible\allowbreak()}
+\newline -- \texttt{markNotEligible\allowbreak(reason)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{status}, \texttt{notEligibleReason}. \\
+\hline
+
+entity &
+\textbf{FinalReport} &
+Báo cáo cuối chính thức (kế thừa Submission) &
+\textbf{Methods:}
+\newline -- \texttt{getOfficial\allowbreak(thesisId): FinalReport}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{officialTitle}, \texttt{pdfRef}, \texttt{titleLocked}. \\
+\hline
+
+entity &
+\textbf{Progress\-Comment} &
+Nhận xét đã công bố của hai đợt &
+\textbf{Methods:}
+\newline -- \texttt{getPublished\allowbreak(thesisId): List<ProgressComment>} \\
+\hline
+
+entity &
+\textbf{SupervisorScore} &
+Điểm hướng dẫn (kế thừa Score), chỉ nhập một lần &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, lecturerId, value): SupervisorScore}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{value}, \texttt{enteredBy}, \texttt{enteredAt}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo kết quả xác nhận cho sinh viên và quản trị &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientIds, type, payload)} \\
+\hline
+
+controller (service) &
+\textbf{AuditLogger} &
+Ghi nhật ký xác nhận &
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{DefenseApprovalUI $\rightarrow$ DefenseEligibilityController}: gửi quyết định đồng ý hoặc không đồng ý. \\
+  \textit{Dependency}
+
+  \item \textbf{DefenseApprovalUI $\rightarrow$ ScoreController}: gửi điểm hướng dẫn khi giảng viên chọn nhập ngay. \\
+  \textit{Dependency}
+
+  \item \textbf{DefenseEligibilityController $\rightarrow$ Thesis}: cập nhật trạng thái đồ án. \\
+  \textit{Association}
+
+  \item \textbf{DefenseEligibilityController $\rightarrow$ FinalReport, ProgressComment}: đọc hồ sơ để giảng viên xem. \\
+  \textit{Dependency}
+
+  \item \textbf{ScoreController $\rightarrow$ SupervisorScore}: tạo điểm hướng dẫn. \\
+  \textit{Creates}
+
+  \item \textbf{FinalReport $\rightarrow$ Submission}: báo cáo cuối là một loại bản nộp. \\
+  \textit{Generalization}
+
+  \item \textbf{SupervisorScore $\rightarrow$ Score}: điểm hướng dẫn là một loại điểm. \\
+  \textit{Generalization}
+
+  \item \textbf{Thesis $\rightarrow$ Score}: một đồ án có các điểm thành phần. \\
+  \textit{Composition}
+
+  \item \textbf{DefenseEligibilityController $\rightarrow$ NotificationService, AuditLogger}: gửi thông báo và ghi nhật ký. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC phân công giảng viên phản biện}
+\subsubsection*{1. Sơ đồ tuần tự của UC phân công giảng viên phản biện}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{qt}{Quản trị}
+\newinst[3]{ui}{\sdl{Giao diện phân công}{ReviewerAssignmentUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển phân công}{ReviewAssignmentController}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{ra}{\sdl{Phân công phản biện}{ReviewAssignment}}
+\newinst[2.2]{acc}{\sdl{Cấp quyền xem}{ReviewAccessService}}
+\newinst[2.2]{cb}{\sdl{Box chat}{ChatBox}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\newinst[2.2]{lg}{\sdl{Nhật ký}{AuditLogger}}
+\begin{call}{qt}{Mở danh sách chờ phân công}{ui}{Danh sách đồ án}
+\begin{call}{ui}{Lấy đồ án chờ phân công}{ctl}{Danh sách}
+\begin{call}{ctl}{Tìm đồ án đủ điều kiện, chưa có GVPB}{th}{Danh sách}\end{call}
+\end{call}
+\end{call}
+\begin{call}{qt}{Chọn đồ án và giảng viên phản biện}{ui}{Phân công thành công}
+\begin{call}{ui}{Phân công}{ctl}{}
+\begin{call}{ctl}{GVPB khác GVHD?}{th}{Hợp lệ}\end{call}
+\begin{call}{ctl}{Tạo phân công}{ra}{Phân công}\end{call}
+\begin{call}{ctl}{Cấp quyền xem báo cáo cuối và 2 nhận xét}{acc}{Thành công}\end{call}
+\begin{call}{ctl}{Ghi nhận GV phản biện}{th}{}\end{call}
+\begin{call}{ctl}{Tạo box chat SV và GVPB}{cb}{Box chat}\end{call}
+\begin{call}{ctl}{Báo GVPB và sinh viên}{nt}{}\end{call}
+\begin{call}{ctl}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC phân công giảng viên phản biện}
+    \label{fig:seq-uc10}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence phân công} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence phân công} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Quản trị} &
+Chọn đồ án chờ phân công và giảng viên phản biện & \\
+\hline
+
+boundary &
+\textbf{Reviewer\-AssignmentUI} &
+Màn hình phân công: hiển thị đồ án chờ phân công, gửi lựa chọn, hiển thị kết quả &
+\textbf{Methods:}
+\newline -- \texttt{showTheses\allowbreak(theses)}
+\newline -- \texttt{assign\allowbreak(thesisId, reviewerId)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(assignment)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{roundId}, \texttt{selectedThesisId}, \texttt{selectedReviewerId}. \\
+\hline
+
+controller &
+\textbf{Review\-Assignment\-Controller} &
+Kiểm tra giảng viên phản biện khác giảng viên hướng dẫn, lưu phân công, gọi chuyển hồ sơ, tạo box chat &
+\textbf{Methods:}
+\newline -- \texttt{getWaitingTheses\allowbreak(roundId)}
+\newline -- \texttt{assign\allowbreak(thesisId, reviewerId)}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{ReviewAccessService}, \texttt{NotificationService}, \texttt{AuditLogger}. \\
+\hline
+
+controller (service) &
+\textbf{ReviewAccess\-Service} &
+Thực hiện UC11: lấy báo cáo cuối và nhận xét hai đợt, cấp quyền xem chỉ đọc cho giảng viên phản biện &
+\textbf{Methods:}
+\newline -- \texttt{grantReadAccess\allowbreak(reviewerId, thesisId): bool} \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Đồ án chờ phân công; cho biết giảng viên hướng dẫn &
+\textbf{Methods:}
+\newline -- \texttt{findEligibleWithoutReviewer\allowbreak(roundId): List<Thesis>}
+\newline -- \texttt{getSupervisorId\allowbreak()}
+\newline -- \texttt{setReviewer\allowbreak(reviewerId)} \\
+\hline
+
+entity &
+\textbf{Review\-Assignment} &
+Phân công phản biện của một đồ án &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, reviewerId, now): ReviewAssignment}
+\newline -- \texttt{cancel\allowbreak()}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{assignmentId}, \texttt{thesisId}, \texttt{reviewerId}, \texttt{assignedAt}, \texttt{status}. \\
+\hline
+
+entity &
+\textbf{AccessGrant} &
+Quyền xem chỉ đọc được cấp cho giảng viên phản biện &
+\textbf{Properties:} \texttt{granteeId}, \texttt{resourceType}, \texttt{resourceId}, \texttt{grantedAt}, \texttt{revokedAt}. \\
+\hline
+
+entity &
+\textbf{ChatBox} &
+Box chat sinh viên -- giảng viên phản biện &
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, reviewerId, thesisId): ChatBox} \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo phân công cho giảng viên phản biện và sinh viên &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientIds, type, payload)} \\
+\hline
+
+controller (service) &
+\textbf{AuditLogger} &
+Ghi nhật ký phân công &
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{ReviewerAssignmentUI $\rightarrow$ ReviewAssignmentController}: gửi yêu cầu phân công. \\
+  \textit{Dependency}
+
+  \item \textbf{ReviewAssignmentController $\rightarrow$ Thesis}: lấy đồ án chờ phân công, cập nhật giảng viên phản biện. \\
+  \textit{Association}
+
+  \item \textbf{ReviewAssignmentController $\rightarrow$ ReviewAssignment}: tạo phân công. \\
+  \textit{Creates}
+
+  \item \textbf{ReviewAssignmentController $\rightarrow$ ReviewAccessService}: chuyển hồ sơ cho giảng viên phản biện (UC11). \\
+  \textit{Dependency}
+
+  \item \textbf{ReviewAccessService $\rightarrow$ AccessGrant}: tạo quyền xem chỉ đọc. \\
+  \textit{Creates}
+
+  \item \textbf{ReviewAccessService $\rightarrow$ FinalReport, ProgressComment}: đọc báo cáo cuối và nhận xét hai đợt. \\
+  \textit{Dependency}
+
+  \item \textbf{ReviewAssignmentController $\rightarrow$ ChatBox}: tạo box chat sinh viên -- giảng viên phản biện. \\
+  \textit{Creates}
+
+  \item \textbf{ReviewAssignment $\rightarrow$ Thesis, Lecturer}: mỗi đồ án có đúng một phân công phản biện, gắn với một giảng viên. \\
+  \textit{Association}
+
+  \item \textbf{ReviewAssignmentController $\rightarrow$ NotificationService, AuditLogger}: gửi thông báo và ghi nhật ký. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC lập hội đồng bảo vệ}
+\subsubsection*{1. Sơ đồ tuần tự của UC lập hội đồng bảo vệ}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{qt}{Quản trị}
+\newinst[3]{ui}{\sdl{Giao diện lập hội đồng}{CommitteeUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển hội đồng}{CommitteeController}}
+\newinst[2.2]{cm}{\sdl{Hội đồng}{Committee}}
+\newinst[2.2]{ev}{\sdl{Đánh giá phản biện}{ReviewEvaluation}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{acc}{\sdl{Cấp quyền xem}{CommitteeAccessService}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\newinst[2.2]{lg}{\sdl{Nhật ký}{AuditLogger}}
+\begin{call}{qt}{Chọn 3 thành viên, khung giờ, các đồ án}{ui}{Hội đồng, đồ án bị loại}
+\begin{call}{ui}{Lập hội đồng}{ctl}{Kết quả}
+\begin{callself}{ctl}{Đủ chủ tịch, thư ký, ủy viên?}{Đủ}\end{callself}
+\begin{call}{ctl}{Trùng khung giờ?}{cm}{Không trùng}\end{call}
+\begin{sdblock}{Loop}{[Với mỗi đồ án]}
+\begin{call}{ctl}{Đã công bố đánh giá?}{ev}{Đã công bố}\end{call}
+\begin{call}{ctl}{Lấy GVHD}{th}{GVHD}\end{call}
+\begin{callself}{ctl}{GVHD ngoài hội đồng?}{Hợp lệ}\end{callself}
+\end{sdblock}
+\begin{call}{ctl}{Tạo hội đồng}{cm}{Hội đồng}\end{call}
+\begin{call}{ctl}{Xếp đồ án vào hội đồng}{th}{}\end{call}
+\begin{call}{ctl}{Cấp quyền xem cho 3 thành viên}{acc}{}\end{call}
+\begin{call}{ctl}{Báo SV và thành viên}{nt}{}\end{call}
+\begin{call}{ctl}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC lập hội đồng bảo vệ}
+    \label{fig:seq-uc13}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence lập hội đồng} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence lập hội đồng} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Quản trị} &
+Chọn 3 thành viên, khung giờ và các đồ án & \\
+\hline
+
+boundary &
+\textbf{CommitteeUI} &
+Màn hình lập hội đồng: gửi thông tin hội đồng, hiển thị lỗi, hội đồng đã tạo và đồ án bị loại &
+\textbf{Methods:}
+\newline -- \texttt{createCommittee\allowbreak(chairId, secretaryId, memberId, timeSlot, thesisIds)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(committee, rejectedTheses)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{chairId}, \texttt{secretaryId}, \texttt{memberId}, \texttt{timeSlot}, \texttt{thesisIds}. \\
+\hline
+
+controller &
+\textbf{Committee\-Controller} &
+Kiểm tra đủ 3 vai trò, trùng khung giờ, từng đồ án; tạo hội đồng; gọi chuyển hồ sơ &
+\textbf{Methods:}
+\newline -- \texttt{createCommittee\allowbreak(...)}
+\newline -- \texttt{validateRoles\allowbreak(chairId, secretaryId, memberId): bool}
+\par\vspace{4pt}
+\textbf{Properties:} tham chiếu tới \texttt{CommitteeAccessService}, \texttt{NotificationService}, \texttt{AuditLogger}. \\
+\hline
+
+controller (service) &
+\textbf{Committee\-Access\-Service} &
+Thực hiện UC22: cấp cho 3 thành viên quyền xem báo cáo cuối và đánh giá phản biện &
+\textbf{Methods:}
+\newline -- \texttt{grantReadAccess\allowbreak(memberIds, theses)}
+\newline -- \texttt{revokeAccess\allowbreak(lecturerId, committeeId)} \\
+\hline
+
+entity &
+\textbf{Committee} &
+Hội đồng bảo vệ gồm 3 thành viên, một khung giờ và các đồ án &
+\textbf{Methods:}
+\newline -- \texttt{hasScheduleConflict\allowbreak(memberIds, timeSlot): bool}
+\newline -- \texttt{create\allowbreak(members, timeSlot, theses): Committee}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{committeeId}, \texttt{members: List<CommitteeMember>}, \texttt{timeSlot}, \texttt{theses: List<Thesis>}. \\
+\hline
+
+entity &
+\textbf{Committee\-Member} &
+Một thành viên với vai trò trong hội đồng &
+\textbf{Properties:} \texttt{lecturerId}, \texttt{role} (CHAIR / SECRETARY / MEMBER). \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Đồ án được xếp vào hội đồng &
+\textbf{Methods:}
+\newline -- \texttt{getSupervisorId\allowbreak()}
+\newline -- \texttt{assignCommittee\allowbreak(committeeId)} \\
+\hline
+
+entity &
+\textbf{Review\-Evaluation} &
+Đánh giá phản biện; chỉ đồ án đã có đánh giá công bố mới được xếp &
+\textbf{Methods:}
+\newline -- \texttt{isPublished\allowbreak(thesisId): bool}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{evaluationId}, \texttt{thesisId}, \texttt{reviewerId}, \texttt{content}, \texttt{status}, \texttt{publishedAt}. \\
+\hline
+
+entity &
+\textbf{AccessGrant} &
+Quyền xem chỉ đọc cấp cho thành viên hội đồng &
+\textbf{Properties:} \texttt{granteeId}, \texttt{resourceType}, \texttt{resourceId}, \texttt{grantedAt}, \texttt{revokedAt}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo lịch bảo vệ cho sinh viên và thành viên hội đồng &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientIds, type, payload)} \\
+\hline
+
+controller (service) &
+\textbf{AuditLogger} &
+Ghi nhật ký lập hội đồng &
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{CommitteeUI $\rightarrow$ CommitteeController}: gửi thông tin hội đồng. \\
+  \textit{Dependency}
+
+  \item \textbf{CommitteeController $\rightarrow$ Committee}: kiểm tra trùng khung giờ và tạo hội đồng. \\
+  \textit{Creates}
+
+  \item \textbf{Committee $\rightarrow$ CommitteeMember}: mỗi hội đồng có đúng 3 thành viên. \\
+  \textit{Composition}
+
+  \item \textbf{CommitteeMember $\rightarrow$ Lecturer}: mỗi thành viên là một giảng viên. \\
+  \textit{Association}
+
+  \item \textbf{Committee $\rightarrow$ Thesis}: một hội đồng chấm nhiều đồ án. \\
+  \textit{Aggregation}
+
+  \item \textbf{CommitteeController $\rightarrow$ Thesis, ReviewEvaluation}: kiểm tra từng đồ án trước khi xếp. \\
+  \textit{Dependency}
+
+  \item \textbf{Thesis $\rightarrow$ ReviewEvaluation}: mỗi đồ án có tối đa một đánh giá phản biện. \\
+  \textit{Association}
+
+  \item \textbf{CommitteeController $\rightarrow$ CommitteeAccessService}: chuyển đánh giá phản biện cho hội đồng (UC22). \\
+  \textit{Dependency}
+
+  \item \textbf{CommitteeAccessService $\rightarrow$ AccessGrant}: tạo quyền xem chỉ đọc. \\
+  \textit{Creates}
+
+  \item \textbf{CommitteeController $\rightarrow$ NotificationService, AuditLogger}: gửi thông báo và ghi nhật ký. \\
+  \textit{Dependency}
+\end{itemize}
+
+\subsection{UC tổng hợp và công bố kết quả}
+\subsubsection*{1. Sơ đồ tuần tự của UC tổng hợp và công bố kết quả}
+\begin{figure}[H]
+    \centering
+    \resizebox{\linewidth}{!}{%
+\begin{sequencediagram}
+\newthread{qt}{Quản trị}
+\newinst[3]{ui}{\sdl{Giao diện kết quả}{ResultUI}}
+\newinst[3]{ctl}{\sdl{Điều khiển kết quả}{ResultController}}
+\newinst[2.2]{th}{\sdl{Đồ án}{Thesis}}
+\newinst[2.2]{sc}{\sdl{Điểm}{Score}}
+\newinst[2.2]{pol}{\sdl{Cách tính điểm}{ScoringPolicy}}
+\newinst[2.2]{rs}{\sdl{Kết quả}{Result}}
+\newinst[2.2]{nt}{\sdl{Thông báo}{NotificationService}}
+\newinst[2.2]{lg}{\sdl{Nhật ký}{AuditLogger}}
+\begin{call}{qt}{Chọn đợt, chọn Tổng hợp}{ui}{Bảng điểm, DS thiếu điểm}
+\begin{call}{ui}{Tổng hợp kết quả}{ctl}{Bảng điểm nháp}
+\begin{call}{ctl}{Lấy đồ án đã bảo vệ}{th}{Danh sách}\end{call}
+\begin{sdblock}{Loop}{[Với mỗi đồ án]}
+\begin{call}{ctl}{Lấy điểm thành phần}{sc}{Các điểm}\end{call}
+\begin{callself}{ctl}{Đủ 3 loại điểm?}{Thiếu thì ghi vào DS}\end{callself}
+\begin{call}{ctl}{Tính điểm tổng hợp}{pol}{Điểm tổng hợp}\end{call}
+\begin{call}{ctl}{Tạo kết quả nháp}{rs}{}\end{call}
+\end{sdblock}
+\end{call}
+\end{call}
+\begin{call}{qt}{Chọn Công bố}{ui}{Đã công bố}
+\begin{call}{ui}{Công bố kết quả}{ctl}{}
+\begin{call}{ctl}{Công bố và khóa kết quả}{rs}{}\end{call}
+\begin{call}{ctl}{Báo kết quả cho sinh viên}{nt}{}\end{call}
+\begin{call}{ctl}{Ghi nhật ký}{lg}{}\end{call}
+\end{call}
+\end{call}
+\end{sequencediagram}
+}
+    \caption{Sơ đồ tuần tự của UC tổng hợp và công bố kết quả}
+    \label{fig:seq-uc15}
+\end{figure}
+
+\subsubsection*{2. Suy ra các class kĩ thuật từ sơ đồ tuần tự}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{2.0cm}|L{3.4cm}|L{3.2cm}|L{6.9cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence công bố kết quả} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Loại} & \textbf{Tên class} & \textbf{Vai trò trong sequence công bố kết quả} & \textbf{Properties \& Methods cần có} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+actor &
+\textbf{Quản trị} &
+Chọn đợt cần tổng hợp, xem bảng điểm và chọn Công bố & \\
+\hline
+
+boundary &
+\textbf{ResultUI} &
+Màn hình kết quả: hiển thị bảng điểm nháp và danh sách đồ án thiếu điểm, gửi lệnh công bố &
+\textbf{Methods:}
+\newline -- \texttt{aggregate\allowbreak(roundId)}
+\newline -- \texttt{showScoreTable\allowbreak(drafts, missingList)}
+\newline -- \texttt{publish\allowbreak(roundId)}
+\newline -- \texttt{showSuccess\allowbreak()}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{roundId}, \texttt{drafts}, \texttt{missingList}. \\
+\hline
+
+controller &
+\textbf{ResultController} &
+Kiểm tra đủ điểm thành phần, gọi tính điểm tổng hợp, tạo kết quả nháp, công bố và khóa kết quả &
+\textbf{Methods:}
+\newline -- \texttt{aggregate\allowbreak(roundId)}
+\newline -- \texttt{publish\allowbreak(roundId, adminId)}
+\newline -- \texttt{addToMissingList\allowbreak(thesisId, missingLecturers)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{missingList}; tham chiếu tới \texttt{ScoringPolicy}, \texttt{NotificationService}, \texttt{AuditLogger}. \\
+\hline
+
+entity &
+\textbf{Thesis} &
+Các đồ án đã bảo vệ trong đợt &
+\textbf{Methods:}
+\newline -- \texttt{findDefended\allowbreak(roundId): List<Thesis>} \\
+\hline
+
+entity (abstract) &
+\textbf{Score} &
+Lớp cha của các loại điểm; trả về điểm thành phần của đồ án &
+\textbf{Methods:}
+\newline -- \texttt{getScores\allowbreak(thesisId)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{value}, \texttt{enteredBy}, \texttt{enteredAt}. Lớp con: \texttt{SupervisorScore}, \texttt{ReviewerScore}, \texttt{DefenseScoreSheet}. \\
+\hline
+
+entity &
+\textbf{ScoringPolicy} &
+Tính điểm tổng hợp theo trọng số do khoa quy định &
+\textbf{Methods:}
+\newline -- \texttt{computeFinal\allowbreak(supervisor, reviewer, committee): double}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{supervisorWeight}, \texttt{reviewerWeight}, \texttt{committeeWeight} (tổng bằng 1, đọc từ cấu hình), \texttt{roundingStep = 0,1}. \\
+\hline
+
+entity &
+\textbf{Result} &
+Kết quả của một đồ án, từ nháp đến công bố &
+\textbf{Methods:}
+\newline -- \texttt{createDraft\allowbreak(thesisId, scores, finalScore): Result}
+\newline -- \texttt{publish\allowbreak(now)}
+\par\vspace{4pt}
+\textbf{Properties:} \texttt{resultId}, \texttt{thesisId}, \texttt{supervisorScore}, \texttt{reviewerScore}, \texttt{committeeScore}, \texttt{finalScore}, \texttt{status} (DRAFT/\allowbreak PUBLISHED), \texttt{publishedAt}. \\
+\hline
+
+controller (service) &
+\textbf{Notification\-Service} &
+Báo kết quả cho sinh viên &
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientId, type, payload)} \\
+\hline
+
+controller (service) &
+\textbf{AuditLogger} &
+Ghi nhật ký công bố &
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId)} \\
+\hline
+
+\end{longtable}
+}
+
+\subsubsection*{3. Mối quan hệ giữa các class}
+\begin{itemize}
+  \item \textbf{ResultUI $\rightarrow$ ResultController}: gửi yêu cầu tổng hợp và công bố. \\
+  \textit{Dependency}
+
+  \item \textbf{ResultController $\rightarrow$ Thesis, Score}: đọc đồ án và điểm thành phần. \\
+  \textit{Dependency}
+
+  \item \textbf{ResultController $\rightarrow$ ScoringPolicy}: tính điểm tổng hợp. \\
+  \textit{Dependency}
+
+  \item \textbf{ResultController $\rightarrow$ Result}: tạo kết quả nháp và công bố. \\
+  \textit{Creates}
+
+  \item \textbf{Score $\rightarrow$ SupervisorScore, ReviewerScore, DefenseScoreSheet}: các loại điểm kế thừa lớp Score. \\
+  \textit{Generalization}
+
+  \item \textbf{Thesis $\rightarrow$ Score}: một đồ án có điểm hướng dẫn, điểm phản biện và 3 phiếu điểm bảo vệ. \\
+  \textit{Composition}
+
+  \item \textbf{Result $\rightarrow$ Thesis}: mỗi đồ án có đúng một kết quả. \\
+  \textit{Association}
+
+  \item \textbf{ResultController $\rightarrow$ NotificationService, AuditLogger}: gửi thông báo và ghi nhật ký. \\
+  \textit{Dependency}
+\end{itemize}

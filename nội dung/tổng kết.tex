@@ -1,0 +1,14 @@
+\newpage
+\section{Tổng kết}
+
+Thông qua đề tài “Xây dựng hệ thống quản lý bãi gửi xe tại tòa nhà phức hợp thương mại – chung cư”, nhóm chúng em đã vận dụng một cách có hệ thống các kiến thức và nguyên lý của lập trình hướng đối tượng vào việc thiết kế một bài toán quản lý thực tế. Đề tài không chỉ dừng lại ở việc mô tả chức năng, mà tập trung mô hình hóa đầy đủ các nghiệp vụ phát sinh trong quá trình vận hành bãi gửi xe.
+
+Trong quá trình thực hiện, các nguyên lý cốt lõi của lập trình hướng đối tượng đã được áp dụng rõ ràng vào hệ thống. Nguyên lý \hi{trừu tượng hóa} được thể hiện thông qua việc xây dựng các lớp trừu tượng như \texttt{Vehicle}, \texttt{PricePolicy}, \texttt{Report} và \texttt{UserAccount}, giúp che giấu các chi tiết cài đặt và tập trung vào hành vi chung của từng nhóm đối tượng. Trên cơ sở đó, nguyên lý \hi{kế thừa} được áp dụng để xây dựng các lớp cụ thể như \texttt{Car}, \texttt{Motorbike}, \texttt{ElectricCar}, các loại \texttt{Report} và các vai trò người dùng khác nhau, qua đó giúp hệ thống dễ dàng mở rộng khi xuất hiện yêu cầu mới.
+
+Nguyên lý \hi{đa hình} được sử dụng trong các nghiệp vụ tính phí gửi xe và tạo báo cáo, khi các lớp con cài đặt hành vi riêng nhưng được xử lý thống nhất thông qua lớp cha. Ví dụ, các chính sách tính phí khác nhau được triển khai thông qua các lớp con của \texttt{PricePolicy}, cho phép hệ thống linh hoạt xử lý các trường hợp gửi xe theo lượt, vé tháng hoặc mất vé mà không làm phình logic điều phối. Đồng thời, nguyên lý \hi{đóng gói} được thể hiện qua việc tách biệt rõ ràng giữa các lớp giao diện (Boundary), điều phối nghiệp vụ (Controller) và các lớp thực thể (Entity), giúp mã nguồn có cấu trúc rõ ràng và dễ bảo trì.
+
+Bên cạnh đó, nhóm cũng áp dụng các kiến thức nâng cao trong thiết kế hệ thống như phân tách Controller theo từng nghiệp vụ, sử dụng Repository để quản lý dữ liệu, bổ sung các thành phần hạ tầng như \texttt{UnitOfWork}, \texttt{TimeProvider} và các lớp Validator nhằm giảm sự phụ thuộc, tăng khả năng kiểm soát luồng xử lý và hỗ trợ kiểm thử. Những quyết định thiết kế này giúp hệ thống phản ánh sát hơn quy trình vận hành thực tế của một bãi gửi xe trong tòa nhà phức hợp.
+
+Thông qua việc phân tích use case, xây dựng sơ đồ tuần tự và sơ đồ lớp, nhóm đã từng bước chuyển hóa bài toán thực tế thành một mô hình phần mềm hoàn chỉnh theo tư duy hướng đối tượng. Kết quả đạt được không chỉ giúp củng cố kiến thức lý thuyết đã học trong môn Lập trình Hướng Đối Tượng mà còn giúp chúng em hình thành tư duy thiết kế hệ thống một cách bài bản, tạo nền tảng cho việc triển khai các dự án phần mềm có quy mô và độ phức tạp cao hơn trong tương lai.
+
+Lời cuối, chúng em xin trân thành cảm ơn thầy Vũ Thành Nam đã giảng dạy và chia sẻ kiến thức giúp chúng em hoàn thiện nên hệ thống quản lý bãi gửi xe này.

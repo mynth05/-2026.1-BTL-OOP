@@ -1,0 +1,81 @@
+\section{Tổng quan Kiến trúc Hệ thống}
+Hệ thống Quản lý Bãi xe (Parking Management System) được thiết kế dựa trên kiến trúc phân lớp (Layered Architecture) cho Backend và kiến trúc hướng thành phần (Component-based Architecture) cho Frontend. Hệ thống đảm bảo tính phân tách trách nhiệm (Separation of Concerns), khả năng bảo trì và mở rộng theo nguyên lý SOLID.
+
+Các thành phần chính bao gồm:
+\begin{itemize}
+    \item \hi{Backend:} Phát triển trên nền tảng .NET 8 (ASP.NET Core Web API), tuân thủ Clean Architecture.
+    \item \hi{Frontend:} Ứng dụng Single Page Application (SPA) sử dụng ReactJS và Vite.
+    \item \hi{OCR Service:} Module nhận diện biển số xe tích hợp riêng biệt.
+    \item \hi{Data Persistence:} Sử dụng cơ chế lưu trữ JSON Datastore (phục vụ giai đoạn Prototype).
+\end{itemize}
+
+\subsection{Cấu trúc Thư mục Dự án}
+Cấu trúc mã nguồn được tổ chức khoa học, phân chia rõ ràng giữa các phân hệ:
+
+\dirtree{%
+.1 / (Root).
+.2 backend/ \textit{(Mã nguồn ASP.NET Core)}.
+.2 frontend/ \textit{(Mã nguồn ReactJS)}.
+.2 documentation/ \textit{(Tài liệu thiết kế \& hướng dẫn)}.
+.2 licens/LicensePlateRecognitionVNAPI/ \textit{(Dịch vụ OCR)}.
+.2 StartAll.ps1 \textit{(Script khởi chạy hệ thống)}.
+}
+
+\subsection{Chi tiết Triển khai Backend (.NET Core)}
+Phân hệ Backend là trọng tâm xử lý nghiệp vụ, được tổ chức theo mô hình kiến trúc củ hành (Onion Architecture) để đảm bảo tính độc lập của Domain.
+
+\subsubsection{Tầng Core (Domain Layer)}
+Đây là tầng trung tâm, không phụ thuộc vào bất kỳ tầng nào khác, chứa các quy tắc nghiệp vụ cốt lõi:
+\begin{itemize}
+    \item \textbf{Entities:} Các thực thể nghiệp vụ như \texttt{ParkingTicket}, \texttt{User}, \texttt{Zone}.
+    \item \textbf{Interfaces:} Các hợp đồng (Contracts) cho Repository và Service, đảm bảo tính trừu tượng (Abstraction).
+    \item \textbf{Value Objects:} Các đối tượng giá trị dùng chung.
+\end{itemize}
+\textit{Đường dẫn:} \texttt{backend/Parking.Core}
+
+\subsubsection{Tầng Infrastructure (Hạ tầng)}
+Chịu trách nhiệm giao tiếp với cơ sở dữ liệu và các dịch vụ bên ngoài. Tầng này triển khai các Interface được định nghĩa tại tầng Core.
+\begin{itemize}
+    \item \textbf{Repositories:} Triển khai truy xuất dữ liệu (JSON Repository).
+    \item \textbf{External Adapters:} Các adapter tích hợp dịch vụ OCR, thanh toán giả lập.
+\end{itemize}
+\textit{Đường dẫn:} \texttt{backend/Parking.Infrastructure}
+
+\subsubsection{Tầng Services (Business Logic)}
+Chứa logic nghiệp vụ ứng dụng, đóng vai trò cầu nối giữa API và Infrastructure.
+\begin{itemize}
+    \item \textbf{Business Services:} Xử lý logic check-in, check-out, tính phí.
+    \item \textbf{Validators:} Kiểm tra tính hợp lệ của dữ liệu đầu vào.
+    \item \textbf{Design Patterns:} Sử dụng Factory Pattern, Strategy Pattern cho việc tính giá và xử lý vé.
+\end{itemize}
+\textit{Đường dẫn:} \texttt{backend/Parking.Services}
+
+\subsubsection{Tầng API (Presentation Layer)}
+Điểm tiếp nhận yêu cầu từ Client (Frontend), đóng vai trò là RESTful API Gateway.
+\begin{itemize}
+    \item \textbf{Controllers:} Quản lý các endpoint (CheckIn, Report, Auth).
+    \item \textbf{Background Services:} Các tác vụ chạy ngầm định kỳ.
+    \item \textbf{Dependency Injection (DI):} Cấu hình IoC Container tại \texttt{Program.cs}.
+\end{itemize}
+\textit{Đường dẫn:} \texttt{backend/Parking.API}
+
+\subsection{Chi tiết Triển khai Frontend (React)}
+Frontend được xây dựng hiện đại với React và Vite, tối ưu hóa trải nghiệm người dùng (UX).
+\begin{itemize}
+    \item \textbf{Router:} Quản lý điều hướng và phân quyền (Admin/Attendant) tại \texttt{App.jsx}.
+    \item \textbf{API Integration:} Sử dụng Axios để giao tiếp với Backend, tích hợp cơ chế JWT Authentication.
+    \item \textbf{Testing:} Tích hợp Playwright cho kiểm thử tự động (E2E Testing).
+\end{itemize}
+\textit{Đường dẫn:} \texttt{frontend/src}
+
+\subsection{Đánh giá Kiến trúc}
+
+\subsubsection{Ưu điểm}
+\begin{enumerate}
+    \item \textbf{Tính lỏng lẻo (Low Coupling):} Việc tách biệt Core và Infrastructure giúp dễ dàng thay đổi database (ví dụ: từ JSON sang SQL Server) mà không ảnh hưởng logic nghiệp vụ.
+    \item \textbf{Tính hướng đối tượng (OOP):} Mã nguồn thể hiện rõ các tính chất Đóng gói, Kế thừa và Đa hình thông qua việc sử dụng Interface và Abstract Class.
+    \item \textbf{Khả năng kiểm thử (Testability):} Kiến trúc phân lớp hỗ trợ tốt cho Unit Test (đã triển khai tại \texttt{backend/Parking.Tests}).
+\end{enumerate}
+
+\subsubsection{Hạn chế và Hướng phát triển}
+Hiện tại hệ thống sử dụng JSON Datastore phù hợp cho môi trường học tập. Trong môi trường thực tế (Production), cần chuyển đổi sang RDBMS (PostgreSQL/SQL Server) và tích hợp Redis Caching để tối ưu hiệu năng.

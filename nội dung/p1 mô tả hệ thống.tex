@@ -1,0 +1,180 @@
+\newpage
+\section{Giới thiệu hệ thống}
+\subsection{Mô tả bối cảnh }
+Trong đào tạo đại học, quá trình hướng dẫn và theo dõi đồ án/khóa luận tốt nghiệp thường phân tán qua email, tin nhắn và bảng tính cá nhân. Điều này khiến việc bám sát tiến độ, quản lý hạn nộp các mốc, lưu trữ nhận xét của giảng viên hướng dẫn và kiểm soát điều kiện bảo vệ gặp nhiều sai lệch hoặc thiếu đồng bộ.
+
+\hi{Bài toán đặt ra:} Xây dựng hệ thống quản lý đồ án/khóa luận tốt nghiệp và tiến độ hướng dẫn sinh viên nhằm chuẩn hóa toàn bộ quy trình từ đăng ký hướng dẫn, theo dõi tiến độ, đánh giá quá trình, phản biện đến bảo vệ và tổng hợp kết quả, giúp sinh viên, giảng viên và quản trị trao đổi, tra cứu thông tin tập trung trên một hệ thống.
+
+\subsection{Phạm vi của bài toán}
+Phạm vi của hệ thống bao gồm:
+\begin{itemize}
+    \item Quản lý người dùng, đợt đồ án và các mốc thời gian.
+    \item Đăng ký giảng viên hướng dẫn; phân công giảng viên phản biện và lập hội đồng bảo vệ.
+    \item Trao đổi giữa sinh viên và giảng viên qua box chat riêng.
+    \item Theo dõi tiến độ và nhận xét quá trình qua từng đợt đánh giá.
+    \item Sinh viên nộp báo cáo từng đợt, nộp báo cáo cuối kèm tên đề tài; phản biện, bảo vệ trước hội đồng và tổng hợp kết quả.
+    \item Gửi thông báo, nhắc hạn nộp và thống kê báo cáo.
+\end{itemize}
+
+\subsection{Đối tượng sử dụng hệ thống}
+Hệ thống quản lý đồ án/khóa luận tốt nghiệp và tiến độ hướng dẫn sinh viên phục vụ các nhóm đối tượng sau:
+\begin{itemize}
+    \item \hi{Sinh viên:} Đăng ký giảng viên hướng dẫn, trao đổi với các giảng viên, nộp báo cáo từng đợt, nộp báo cáo cuối kèm tên đề tài, xem nhận xét và điểm.
+    \item \hi{Giảng viên hướng dẫn:} Duyệt đăng ký, trao đổi với sinh viên, theo dõi tiến độ, nhận xét từng đợt, xác nhận đủ điều kiện bảo vệ và chấm điểm hướng dẫn.
+    \item \hi{Giảng viên phản biện:} Xem hồ sơ và nhận xét từng đợt của giảng viên hướng dẫn, trao đổi với sinh viên, cập nhật nhận xét và điểm phản biện.
+    \item \hi{Giảng viên hội đồng:} Xem hồ sơ đồ án và đánh giá phản biện của sinh viên trong hội đồng, chấm điểm bảo vệ.
+    \item \hi{Quản trị:} Quản lý tài khoản và danh mục, tạo đợt đồ án, phân công giảng viên phản biện, lập hội đồng, công bố kết quả và xuất báo cáo.
+    \item \hi{Hệ thống:} Tự động nhắc hạn nộp và khóa chức năng nộp khi hết hạn, gửi thông báo, chuyển nhận xét từng đợt của giảng viên hướng dẫn cho giảng viên phản biện và chuyển đánh giá phản biện cho giảng viên trong hội đồng.
+\end{itemize}
+\subsection{Đối tượng quản lý chính trong hệ thống}
+Dựa trên phạm vi và các chức năng của hệ thống, các đối tượng quản lý chính là:
+\begin{itemize}
+    \item Sinh viên, giảng viên và quản trị.
+    % quản lý thông tin
+    \item Đợt đồ án và các mốc thời gian.
+    \item Đăng ký giảng viên hướng dẫn.
+    \item Đồ án/khóa luận tốt nghiệp (tên đề tài, trạng thái).
+    \item Box chat và tin nhắn.
+    \item Các đợt đánh giá, báo cáo nộp theo từng đợt và nhận xét của từng đợt.
+    \item Báo cáo cuối và tài liệu đính kèm.
+    \item Phân công phản biện và hội đồng bảo vệ.
+    \item Điểm hướng dẫn, điểm phản biện, điểm hội đồng, kết quả và thông báo.
+\end{itemize}
+
+\subsection{Các giả định và ràng buộc của hệ thống}
+Trong phạm vi đề tài, hệ thống quản lý đồ án/khóa luận tốt nghiệp và tiến độ hướng dẫn sinh viên được xây dựng dựa trên các giả định và ràng buộc sau:
+\begin{itemize}
+    \item Về người dùng và tài khoản
+    \begin{itemize}
+        \item Mỗi người dùng có đúng một tài khoản do quản trị cấp, đăng nhập bằng email do trường cấp; không có chức năng tự đăng ký tài khoản.
+        \item Một giảng viên có thể đảm nhận nhiều vai trò ở các đồ án khác nhau, nhưng quyền thao tác luôn xác định theo vai trò trên từng đồ án.
+    \end{itemize}
+    \item Về điều kiện làm đồ án
+    \begin{itemize}
+        \item Sinh viên chỉ đủ điều kiện làm đồ án/khóa luận tốt nghiệp khi số tín chỉ còn lại chưa hoàn thành nhỏ hơn hoặc bằng 8 tín chỉ.
+        \item Số tín chỉ còn lại do phòng đào tạo cung cấp và quản trị nhập trước khi mở đợt; hệ thống chỉ kiểm tra điều kiện, không tự tính tín chỉ.
+        \item Mỗi sinh viên chỉ thực hiện 1 đồ án/khóa luận trong một đợt; sinh viên không đạt phải đăng ký lại ở đợt sau.
+    \end{itemize}
+
+    \item Về đăng ký và phân công hướng dẫn
+    \begin{itemize}
+        \item Sinh viên đã trao đổi với giảng viên qua email trước khi đăng ký trên hệ thống.
+        \item Sinh viên chỉ đăng ký trong thời gian đăng ký của đợt và tại mỗi thời điểm chỉ có 1 đăng ký đang chờ duyệt.
+        \item Mỗi giảng viên có hạn mức số sinh viên hướng dẫn trong một đợt do quản trị thiết lập; khi đủ hạn mức, giảng viên không được nhận thêm.
+        \item Mỗi đồ án có đúng 1 giảng viên hướng dẫn trong suốt quá trình thực hiện.
+    \end{itemize}
+    \item Về trao đổi
+    \begin{itemize}
+        \item Mỗi box chat chỉ có đúng 2 thành viên (sinh viên với giảng viên hướng dẫn, hoặc sinh viên với giảng viên phản biện); người khác, kể cả quản trị, không xem được nội dung.
+        \item Tin nhắn không bị xóa và được lưu cùng hồ sơ đồ án.
+    \end{itemize}
+    \item Về tiến độ và đánh giá từng đợt
+    \begin{itemize}
+        \item Các mốc thời gian của đợt do quản trị thiết lập và phải tăng dần theo thời gian.
+        \item Mỗi đợt đồ án có đúng hai đợt đánh giá quá trình; ở mỗi đợt, giảng viên hướng dẫn chỉ đưa nhận xét, không chấm điểm.
+        \item Hệ thống nhắc sinh viên trước mỗi hạn nộp; sau hạn, chức năng nộp bị khóa và hệ thống không nhận bài nộp trễ.
+        \item Giảng viên hướng dẫn phải cập nhật nhận xét của mỗi đợt trước hạn đánh giá của đợt đó.
+        \item Sinh viên chỉ được nộp báo cáo cuối khi đã được nhận xét ở cả 2 đợt đánh giá trước đó.
+    \end{itemize}
+    \item Về nộp báo cáo cuối và điều kiện bảo vệ
+    \begin{itemize}
+        %tui sửa "Tên đề tài chính thức được chốt khi sinh viên nộp báo cáo cuối và không được thay đổi sau đó."-> "Tên đề tài chính thức được nhập khi sinh viên nộp báo cáo cuối và có thể sửa khi nộp lại trước hạn; sau khi hết hạn nộp, tên đề tài bị khóa."
+        \item Tên đề tài chính thức được nhập khi sinh viên nộp báo cáo cuối và có thể sửa khi nộp lại trước hạn; sau khi hết hạn nộp, tên đề tài bị khóa.
+        \item Báo cáo cuối bắt buộc ở dạng PDF, dung lượng tối đa 100 MB.
+        \item Chỉ đồ án được giảng viên hướng dẫn xác nhận đủ điều kiện bảo vệ mới được chuyển sang giai đoạn phản biện.
+        %tui thêm gạch đầu dòng mới: điểm hướng dẫn nhập ngay khi xác nhận hoặc sau đó nhưng trước hạn nhập điểm
+        \item Giảng viên hướng dẫn chấm điểm hướng dẫn ngay khi xác nhận đồ án đủ điều kiện bảo vệ hoặc sau đó nhưng trước hạn nhập điểm; điểm được sửa trước khi hết hạn nhập điểm.
+    \end{itemize}
+    \item Về phản biện
+    \begin{itemize}
+        \item Mỗi đồ án có đúng 1 giảng viên phản biện do quản trị phân công.
+        \item Giảng viên phản biện không được là giảng viên hướng dẫn của đồ án đó.
+        \item Khi được phân công, giảng viên phản biện được xem nhận xét của 2 đợt đánh giá của giảng viên hướng dẫn.
+        % tui thêm gạch đầu dòng mới: nhận xét trước hạn phản biện, điểm trước hạn nhập điểm
+        \item Giảng viên phản biện phải cập nhật nhận xét trước hạn phản biện và nhập điểm phản biện trước hạn nhập điểm.
+    \end{itemize}
+    \item Về hội đồng bảo vệ
+    \begin{itemize}
+        \item Mỗi hội đồng gồm đúng 3 thành viên: chủ tịch, thư ký và ủy viên.
+        \item Giảng viên hướng dẫn không được là thành viên hội đồng chấm đồ án do mình hướng dẫn; giảng viên phản biện được là thành viên hội đồng chấm đồ án mình phản biện.
+        \item Thành viên hội đồng được xem đánh giá phản biện của đồ án trước buổi bảo vệ.
+        \item Một giảng viên không được tham gia hai hội đồng trong cùng một khung giờ.
+    \end{itemize}
+    \item Về điểm và kết quả
+    \begin{itemize}
+        \item Mọi điểm dùng thang 10, làm tròn đến 0,1.
+        \item Điểm tổng hợp tính từ điểm hướng dẫn, điểm phản biện và điểm hội đồng theo trọng số do khoa quy định trong tệp cấu hình.
+        \item Điểm chỉ hiển thị cho sinh viên sau khi quản trị công bố; kết quả đã công bố bị khóa, mọi chỉnh sửa sau đó phải do quản trị thực hiện và được ghi nhật ký.
+    \end{itemize}
+    \item Về dữ liệu và vận hành
+    \begin{itemize}
+        \item Mọi thao tác thay đổi dữ liệu quan trọng (duyệt, chấm điểm, phân công, công bố) được ghi nhật ký gồm người thực hiện, thời điểm và nội dung thay đổi.
+        \item Sau khi kết thúc đợt, hồ sơ đồ án, tin nhắn và điểm được lưu trữ ở chế độ chỉ đọc để tra cứu.
+        \item Thông báo của hệ thống không thay thế văn bản hành chính chính thức của khoa.
+    \end{itemize}
+\end{itemize}
+Các giả định và ràng buộc trên giúp xác định rõ phạm vi bài toán, đảm bảo hệ thống phù hợp với yêu cầu môn học và thuận lợi cho việc thiết kế và mô hình hóa.
+
+\newpage
+\section{Phân tích yêu cầu}
+\subsection{Yêu cầu chức năng}
+Hệ thống quản lý đồ án/khóa luận tốt nghiệp và tiến độ hướng dẫn sinh viên cần đáp ứng các yêu cầu chức năng sau:
+\begin{itemize}
+    \item \hi{Đăng nhập và phân quyền:} Hệ thống cho phép người dùng đăng nhập bằng email do trường cấp và chỉ hiển thị các chức năng đúng với vai trò của người dùng trên từng đồ án.
+    \item \hi{Quản lý tài khoản và danh mục:} Hệ thống cho phép quản trị tạo, chỉnh sửa, khóa tài khoản sinh viên, giảng viên; nhập danh sách từ tệp do phòng đào tạo cung cấp và quản lý danh mục khoa, bộ môn.
+    \item \hi{Quản lý đợt đồ án:} Hệ thống cho phép quản trị tạo đợt đồ án, thiết lập các mốc thời gian (đăng ký, đợt đánh giá 1, đợt đánh giá 2, nộp báo cáo cuối, phản biện, bảo vệ, nhập điểm), nhập số tín chỉ còn lại của sinh viên và hạn mức hướng dẫn của từng giảng viên.
+    \item \hi{Kiểm tra điều kiện làm đồ án:} Hệ thống tự động xác định sinh viên đủ điều kiện làm đồ án/khóa luận tốt nghiệp dựa trên số tín chỉ còn lại đã được nhập.
+    \item \hi{Đăng ký giảng viên hướng dẫn:} Sau khi trao đổi với giảng viên qua email, sinh viên chọn giảng viên và gửi đăng ký hướng dẫn trên hệ thống.
+    \item \hi{Duyệt đăng ký hướng dẫn:} Giảng viên hướng dẫn chấp nhận hoặc từ chối đăng ký; khi chấp nhận, hệ thống tạo đồ án và box chat giữa sinh viên với giảng viên hướng dẫn.
+    \item \hi{Trao đổi qua box chat:} Hệ thống cho phép sinh viên trao đổi với giảng viên hướng dẫn và giảng viên phản biện qua box chat riêng, gửi kèm tệp và xem lại toàn bộ lịch sử tin nhắn bất cứ lúc nào.
+    \item \hi{Nộp báo cáo từng đợt:} Sinh viên nộp báo cáo tiến độ và tài liệu cho từng đợt đánh giá trước hạn của đợt đó.
+    \item \hi{Nhận xét từng đợt:} Giảng viên hướng dẫn xem báo cáo và cập nhật nhận xét cho từng đợt đánh giá; sinh viên xem được nhận xét sau khi giảng viên công bố.
+    \item \hi{Nhắc hạn và khóa nộp:} Hệ thống tự động nhắc sinh viên trước mỗi hạn nộp, nhắc giảng viên trước mỗi hạn đánh giá và khóa chức năng nộp khi hết hạn.
+    % tui sửa "sau khi nộp, tên đề tài được khóa" -> "sau khi hết hạn nộp, tên đề tài được khóa"
+    \item \hi{Nộp báo cáo cuối:} Sinh viên nộp tên đề tài chính thức và báo cáo cuối trước hạn nộp; sau khi hết hạn nộp, tên đề tài được khóa.
+    \item \hi{Xác nhận điều kiện bảo vệ và chấm điểm hướng dẫn:} Giảng viên hướng dẫn xác nhận đồ án có đủ điều kiện bảo vệ hay không; nếu đủ, giảng viên có thể chấm ngay điểm hướng dẫn hoặc sau đó, trước hạn nhập điểm.
+    \item \hi{Phân công giảng viên phản biện:} Quản trị phân công giảng viên phản biện cho từng đồ án đủ điều kiện bảo vệ; hệ thống tự động chuyển nhận xét 2 đợt đánh giá cho giảng viên phản biện và tạo box chat giữa sinh viên với giảng viên phản biện.
+    \item \hi{Cập nhật đánh giá phản biện:} Giảng viên phản biện cập nhật nhận xét lên hệ thống trước hạn phản biện và điểm phản biện lên hệ thống trước hạn nhập điểm.
+    \item \hi{Lập hội đồng bảo vệ:} Quản trị lập hội đồng gồm chủ tịch, thư ký, ủy viên, xếp đồ án vào hội đồng theo khung giờ; hệ thống tự động chuyển đánh giá phản biện cho các thành viên hội đồng.
+    \item \hi{Chấm điểm bảo vệ:} Từng thành viên hội đồng nhập điểm và nhận xét cho đồ án sau buổi bảo vệ (thực hiện trong use case Nhập điểm, chung với điểm hướng dẫn và điểm phản biện).
+    \item \hi{Tổng hợp và công bố kết quả:} Hệ thống tính điểm tổng hợp từ điểm hướng dẫn, điểm phản biện và điểm hội đồng; quản trị kiểm tra và công bố kết quả.
+    \item \hi{Xem nhận xét và kết quả:} Sinh viên xem nhận xét từng đợt, nhận xét phản biện, điểm thành phần và điểm tổng hợp sau khi được công bố.
+    \item \hi{Gửi thông báo:} Hệ thống gửi thông báo khi có sự kiện: đăng ký được duyệt hoặc từ chối, có tin nhắn mới, có nhận xét mới, được phân công phản biện hoặc hội đồng, kết quả được công bố.
+    \item \hi{Thống kê và lưu trữ:} Hệ thống cung cấp báo cáo theo đợt (số sinh viên đã nộp từng đợt, số đồ án đủ điều kiện bảo vệ, số sinh viên mỗi giảng viên hướng dẫn, phổ điểm), xuất tệp và lưu trữ hồ sơ đồ án sau khi kết thúc đợt.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+Bên cạnh các yêu cầu chức năng, hệ thống cần đáp ứng các yêu cầu phi chức năng sau:
+\begin{itemize}
+    \item \hi{Hiệu năng:} Các thao tác thường xuyên (mở box chat, nộp báo cáo, xem nhận xét) phản hồi nhanh, đáp ứng thời điểm nhiều sinh viên cùng nộp bài sát hạn.
+    \item \hi{Độ chính xác và tin cậy:} Thời điểm nộp, nhận xét, điểm số và lịch sử tin nhắn phải được lưu chính xác, không bị xóa; việc khóa chức năng nộp phải đúng thời điểm hết hạn.
+    \item \hi{Bảo mật và riêng tư:} Phân quyền rõ ràng theo vai trò; nội dung box chat chỉ hai thành viên xem được; điểm chỉ hiển thị cho sinh viên sau khi công bố; mật khẩu được mã hóa.
+    \item \hi{Khả năng sử dụng:} Giao diện đơn giản, mỗi vai trò có trang tổng quan hiển thị việc cần làm và các hạn sắp tới.
+    \item \hi{Khả năng mở rộng:} Dễ bổ sung thêm đợt đánh giá, kênh thông báo hoặc công thức tính điểm mới mà không phải sửa các chức năng đã có.
+    \item \hi{Khả năng cấu hình:} Các tham số nghiệp vụ (số tín chỉ tối đa còn lại, hạn mức hướng dẫn mặc định, dung lượng tệp, trọng số điểm) được đặt trong tệp cấu hình.
+    \item \hi{Truy vết:} Mọi thao tác thay đổi dữ liệu quan trọng được ghi nhật ký để kiểm tra lại khi cần.
+    \item \hi{Sao lưu và phục hồi dữ liệu:} Dữ liệu hệ thống cần được sao lưu định kỳ để đảm bảo an toàn và có thể phục hồi khi xảy ra sự cố.
+\end{itemize}
+
+\subsection{Quy tắc nghiệp vụ}
+Hệ thống quản lý đồ án/khóa luận tốt nghiệp tuân theo các quy tắc nghiệp vụ sau:
+\begin{itemize}
+    \item \hi{Quy tắc điều kiện làm đồ án:} Sinh viên chỉ được đăng ký khi số tín chỉ còn lại chưa hoàn thành nhỏ hơn hoặc bằng 8; sinh viên không đủ điều kiện không thấy chức năng đăng ký.
+    \item \hi{Quy tắc đăng ký hướng dẫn:} Sinh viên chỉ đăng ký trong thời gian đăng ký của đợt; tại mỗi thời điểm chỉ có 1 đăng ký chờ duyệt; sinh viên đã được duyệt thì không được đăng ký thêm trong đợt.
+    \item \hi{Quy tắc hạn mức hướng dẫn:} Giảng viên chỉ duyệt được khi số sinh viên đã nhận trong đợt còn nhỏ hơn hạn mức; khi từ chối phải ghi lý do để sinh viên đăng ký giảng viên khác.
+    \item \hi{Quy tắc box chat:} Box chat sinh viên -- giảng viên hướng dẫn được tạo khi đăng ký được duyệt, box chat sinh viên -- giảng viên phản biện được tạo khi có phân công phản biện; mỗi box chat có đúng 2 thành viên, tin nhắn không bị xóa và box chat chuyển sang chế độ chỉ đọc khi kết thúc đợt.
+    %tui sửa "nhắc sinh viên trước hạn nộp 3 ngày và 1 ngày" -> "nhắc sinh viên trước hạn nộp theo số ngày cấu hình (mặc định 3 ngày và 1 ngày)"
+        \item \hi{Quy tắc hạn nộp:} Hệ thống nhắc sinh viên trước hạn nộp 3 ngày và 1 ngày; trước hạn sinh viên được nộp lại nhiều lần, bản nộp sau cùng là bản chính thức; khi hết hạn, chức năng nộp bị khóa.
+    \item \hi{Quy tắc nhận xét từng đợt:} Mỗi đồ án có đúng 2 đợt đánh giá; ở mỗi đợt, giảng viên hướng dẫn chỉ nhận xét, không chấm điểm, và phải cập nhật nhận xét trước hạn đánh giá của đợt, kể cả khi sinh viên không nộp bài; nhận xét đã công bố không được sửa.
+    \item \hi{Quy tắc nộp báo cáo cuối:} Sinh viên chỉ được nộp khi đã có nhận xét của cả 2 đợt; bản nộp phải có tên đề tài và tệp PDF không quá 100 MB; sau khi hết hạn nộp, tên đề tài bị khóa.
+    %tui sửa thêm yêu cầu chấm điểm hướng dẫn (0--10, một lần duy nhất, ngay khi xác nhận hoặc sau đó trước hạn nhập điểm).
+        \item \hi{Quy tắc điều kiện bảo vệ và điểm hướng dẫn:} Giảng viên hướng dẫn chọn đồng ý hoặc không đồng ý cho bảo vệ; không đồng ý phải ghi lý do và đồ án dừng lại; đồng ý thì phải chấm điểm hướng dẫn từ 0 đến 10 (ngay khi xác nhận hoặc sau đó, trước hạn nhập điểm); điểm được sửa trước khi hết hạn nhập điểm.
+    \item \hi{Quy tắc phân công phản biện:} Chỉ đồ án đủ điều kiện bảo vệ mới được phân công; mỗi đồ án có đúng 1 giảng viên phản biện và giảng viên này không được là giảng viên hướng dẫn; khi phân công, hệ thống tự động cho giảng viên phản biện xem nhận xét 2 đợt ở chế độ chỉ đọc.
+    %tui sửa "phải nhập nhận xét trước hạn" -> "phải nhập nhận xét trước hạn phản biện và điểm phản biện từ 0 đến 10 trước hạn nhập điểm"
+    \item \hi{Quy tắc đánh giá phản biện:} Giảng viên phản biện phải nhập nhận xét trước hạn phản biện và điểm phản biện từ 0 đến 10 trước hạn nhập điểm; đánh giá đã công bố không được sửa.
+    \item \hi{Quy tắc lập hội đồng:} Mỗi hội đồng có đúng 3 thành viên (chủ tịch, thư ký, ủy viên); giảng viên hướng dẫn của đồ án không được ngồi hội đồng chấm đồ án đó, giảng viên phản biện thì được; một giảng viên không thuộc hai hội đồng cùng khung giờ; chỉ đồ án đã có đánh giá phản biện mới được xếp vào hội đồng.
+    \item \hi{Quy tắc chấm điểm bảo vệ:} Mỗi thành viên hội đồng chấm đúng 1 phiếu điểm từ 0 đến 10 cho mỗi đồ án; điểm hội đồng là trung bình cộng của 3 phiếu và chỉ được tính khi đủ 3 phiếu.
+    \item \hi{Quy tắc tổng hợp điểm:} Điểm tổng hợp = điểm hướng dẫn × trọng số hướng dẫn + điểm phản biện × trọng số phản biện + điểm hội đồng × trọng số hội đồng; các trọng số do khoa quy định trong tệp cấu hình và có tổng bằng 1; kết quả làm tròn đến 0,1.
+    \item \hi{Quy tắc công bố kết quả:} Quản trị chỉ công bố được khi đồ án có đủ điểm hướng dẫn, điểm phản biện và điểm hội đồng; sau khi công bố, kết quả bị khóa, mọi chỉnh sửa do quản trị thực hiện và được ghi nhật ký.
+    \item \hi{Quy tắc phân quyền:} Sinh viên chỉ thao tác trên đồ án của mình; giảng viên chỉ thao tác trên đồ án được giao với đúng vai trò (hướng dẫn, phản biện, hội đồng); các chức năng quản lý đợt, phân công phản biện, lập hội đồng và công bố kết quả chỉ dành cho quản trị.
+\end{itemize}

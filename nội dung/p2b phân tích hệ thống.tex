@@ -1,0 +1,207 @@
+\newpage
+\section{Phân tích hệ thống}
+
+Chương này trả lời câu hỏi hệ thống cần những lớp đối tượng nào, các lớp liên hệ với nhau ra sao và các tính chất hướng đối tượng được áp dụng vào đâu. Ở bước phân tích chưa xét kiểu dữ liệu, chữ ký phương thức hay các lớp kỹ thuật (repository, cấu hình); những chi tiết đó được bổ sung ở phần thiết kế (Chương~\ref{sec:thietke}).
+
+\subsection{Xác định các lớp đối tượng}
+
+Các lớp được rút ra từ những danh từ trong mô tả bài toán và đặc tả use case. Một danh từ trở thành lớp khi nó có dữ liệu riêng và hành vi riêng; danh từ chỉ mang một giá trị (tên đề tài, lý do từ chối, khung giờ) trở thành thuộc tính. Tên lớp được dùng thống nhất với phần thiết kế.
+
+\begin{longtable}{|L{4.2cm}|L{5.0cm}|L{5.4cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Lớp} & \textbf{Ý nghĩa} & \textbf{Thuộc tính chính} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Lớp} & \textbf{Ý nghĩa} & \textbf{Thuộc tính chính} \\
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{User} (trừu tượng) & Người dùng có tài khoản & họ tên, email, mật khẩu, trạng thái \\ \hline
+\textbf{Student, Lecturer, Admin} & Ba loại người dùng & mã sinh viên, số tín chỉ còn lại; mã giảng viên \\ \hline
+\textbf{ThesisRound} & Đợt đồ án & tên, năm học, các mốc thời gian, hạn mức hướng dẫn \\ \hline
+\textbf{SupervisionRequest} & Đăng ký hướng dẫn & lời nhắn, trạng thái, lý do từ chối \\ \hline
+\textbf{Thesis} & Đồ án, lớp trung tâm & tên đề tài, trạng thái \\ \hline
+\textbf{ChatBox, Message} & Box chat 2 thành viên và tin nhắn & chỉ đọc; nội dung, thời điểm gửi \\ \hline
+\textbf{Submission, FinalReport} & Bài nộp từng đợt và báo cáo cuối & đợt, tệp, thời điểm nộp; tên đề tài \\ \hline
+\textbf{ProgressComment} & Nhận xét từng đợt của GVHD & đợt, nội dung, trạng thái nháp/công bố \\ \hline
+\textbf{ReviewAssignment, ReviewEvaluation} & Phân công và đánh giá phản biện & giảng viên phản biện; nội dung, trạng thái \\ \hline
+\textbf{Committee, CommitteeMember} & Hội đồng 3 thành viên & khung giờ; vai trò (chủ tịch, thư ký, ủy viên) \\ \hline
+\textbf{Score} (trừu tượng) & Điểm thành phần & giá trị 0--10, người chấm \\ \hline
+\textbf{SupervisorScore, ReviewerScore, DefenseScoreSheet} & Điểm hướng dẫn, điểm phản biện, phiếu điểm bảo vệ & kế thừa Score \\ \hline
+\textbf{Result} & Kết quả cuối cùng của đồ án & điểm tổng hợp, trạng thái \\ \hline
+\textbf{Notification} & Thông báo gửi người dùng & loại, nội dung, đã đọc \\ \hline
+\end{longtable}
+
+Giảng viên hướng dẫn, giảng viên phản biện và giảng viên hội đồng không được tách thành lớp con của Lecturer: cùng một giảng viên có thể giữ cả ba vai trò ở các đồ án khác nhau, nên vai trò được xác định qua quan hệ giữa Lecturer và Thesis.
+
+\subsection{Sơ đồ lớp phân tích}
+
+Sơ đồ chỉ gồm các lớp nghiệp vụ và quan hệ giữa chúng; phương thức, kiểu dữ liệu và các lớp kỹ thuật được bổ sung ở phần thiết kế.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1.3cm,
+  cls/.style={draw, fill=white, font=\footnotesize, minimum width=2.6cm, minimum height=0.7cm, align=center},
+  inh/.style={-{Triangle[open,length=7pt,width=8pt]}},
+  comp/.style={{Diamond[length=9pt,width=6pt]}-},
+  agg/.style={{Diamond[open,length=9pt,width=6pt]}-},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+\node[cls] (User) at (4,10) {\textit{$\ll$abstract$\gg$}\\\textbf{User}};
+\node[cls] (Student) at (0.5,8.3) {\textbf{Student}};
+\node[cls] (Admin) at (4,8.3) {\textbf{Admin}};
+\node[cls] (Lecturer) at (8,8.3) {\textbf{Lecturer}};
+\node[cls] (CM) at (12.4,8.3) {\textbf{CommitteeMember}};
+\node[cls] (Req) at (0.5,6) {\textbf{SupervisionRequest}};
+\node[cls] (Round) at (3.8,6) {\textbf{ThesisRound}};
+\node[cls] (Com) at (12.4,6) {\textbf{Committee}};
+\node[cls, minimum width=3.4cm] (Thesis) at (5,3.6) {\textbf{Thesis}};
+\node[cls] (RA) at (9.6,3.6) {\textbf{ReviewAssignment}};
+\node[cls] (RE) at (13.2,3.6) {\textbf{ReviewEvaluation}};
+\node[cls] (Chat) at (0,0.8) {\textbf{ChatBox}};
+\node[cls] (Sub) at (2.9,0.8) {\textbf{Submission}};
+\node[cls] (PC) at (5.8,0.8) {\textbf{ProgressComment}};
+\node[cls] (Score) at (9.4,0.8) {\textit{$\ll$abstract$\gg$}\\\textbf{Score}};
+\node[cls] (Res) at (13.2,0.8) {\textbf{Result}};
+\node[cls] (Msg) at (0,-1.5) {\textbf{Message}};
+\node[cls] (FR) at (2.9,-1.5) {\textbf{FinalReport}};
+\node[cls] (SS) at (6.6,-1.5) {\textbf{SupervisorScore}};
+\node[cls] (RS) at (9.4,-1.5) {\textbf{ReviewerScore}};
+\node[cls] (DS) at (12.4,-1.5) {\textbf{DefenseScoreSheet}};
+% ke thua
+\draw[inh] (Student.north) -- (User.south);
+\draw[inh] (Admin.north) -- (User.south);
+\draw[inh] (Lecturer.north) -- (User.south);
+\draw[inh] (FR.north) -- (Sub.south);
+\draw[inh] (SS.north) -- (Score.south);
+\draw[inh] (RS.north) -- (Score.south);
+\draw[inh] (DS.north) -- (Score.south);
+% ket hop
+\draw (Student) -- node[lab]{gửi} (Req);
+\draw (Req) -- node[lab, pos=0.45]{gửi tới} (Lecturer);
+\draw (Req) -- node[lab]{tạo ra} node[lab, pos=0.85]{0..1} (Thesis);
+\draw (Round) -- node[lab, pos=0.8]{*} (Thesis);
+\draw (Lecturer) -- node[lab, pos=0.35]{hướng dẫn} node[lab, pos=0.9]{*} (Thesis);
+\draw (Thesis) -- node[lab, pos=0.8]{0..1} (RA);
+\draw (RA) -- node[lab, pos=0.45]{phản biện} (Lecturer);
+\draw (RA) -- node[lab, pos=0.8]{0..1} (RE);
+\draw (CM) -- (Lecturer);
+\draw (Thesis.south east) -- node[lab, pos=0.85]{0..1} (Res.north);
+% hop thanh, ket tap
+\draw[comp] (Com.north) -- node[lab, pos=0.85]{3} (CM.south);
+\draw[agg] (Com) -- node[lab, pos=0.85]{*} (Thesis);
+\draw[comp] (Thesis.south west) -- node[lab, pos=0.85]{0..2} (Chat.north);
+\draw[comp] ([xshift=0.8cm]Thesis.south west) -- node[lab, pos=0.85]{*} (Sub.north);
+\draw[comp] (Thesis.south) -- node[lab, pos=0.85]{2} (PC.north);
+\draw[comp] ([xshift=-0.8cm]Thesis.south east) -- node[lab, pos=0.85]{0..5} (Score.north);
+\draw[comp] (Chat.south) -- node[lab, pos=0.8]{*} (Msg.north);
+\end{tikzpicture}}
+\caption{Sơ đồ lớp phân tích của hệ thống}
+\end{figure}
+
+Các quan hệ cần lưu ý:
+\begin{itemize}
+  \item \textbf{Hợp thành (composition)} giữa Thesis với ChatBox, Submission, ProgressComment và Score: các đối tượng này chỉ tồn tại khi có đồ án. Tương tự, Committee hợp thành từ đúng 3 CommitteeMember.
+  \item \textbf{Kết tập (aggregation)} giữa Committee và Thesis: đồ án tồn tại độc lập với hội đồng và có thể được chuyển sang hội đồng khác.
+  \item \textbf{Bội số} thể hiện quy tắc nghiệp vụ: mỗi đồ án có đúng 2 nhận xét đợt, tối đa 2 box chat, tối đa 1 phân công phản biện và tối đa 5 điểm (1 điểm hướng dẫn, 1 điểm phản biện, 3 phiếu điểm bảo vệ).
+  \item Hai ràng buộc không thể hiện được bằng bội số và phải kiểm tra trong mã: giảng viên phản biện khác giảng viên hướng dẫn; giảng viên hướng dẫn không ngồi hội đồng chấm đồ án của mình.
+\end{itemize}
+
+\subsection{Áp dụng các tính chất hướng đối tượng}
+
+Bốn tính chất của lập trình hướng đối tượng được áp dụng trực tiếp vào các quy tắc nghiệp vụ của hệ thống:
+
+\begin{longtable}{|L{2.0cm}|L{8.0cm}|L{4.6cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Tính chất} & \textbf{Áp dụng trong hệ thống} & \textbf{Lợi ích} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Tính chất} & \textbf{Áp dụng trong hệ thống} & \textbf{Lợi ích} \\
+\hline
+\endhead
+\hline
+\endfoot
+Đóng gói & Trạng thái của Thesis không được gán trực tiếp mà chỉ đổi qua các phương thức như \texttt{markEligible()}, \texttt{markNotEligible(reason)}, \texttt{setReviewer()}. ProgressComment tự khóa khi \texttt{publish()}; Score tự kiểm tra thang 0--10 và làm tròn trong \texttt{setValue()}. & Quy tắc nghiệp vụ nằm trong lớp sở hữu dữ liệu; không nơi nào khác đưa được đối tượng về trạng thái sai \\ \hline
+Kế thừa & User $\rightarrow$ Student, Lecturer, Admin (chung email, mật khẩu, khóa tài khoản). Score $\rightarrow$ SupervisorScore, ReviewerScore, DefenseScoreSheet (chung thang điểm, hạn nhập). Submission $\rightarrow$ FinalReport (thêm tên đề tài, bắt buộc PDF tối đa 100\,MB). & Dùng lại thuộc tính và hành vi chung; lớp con chỉ khai báo phần khác biệt \\ \hline
+Đa hình & \texttt{User.getRole()} được mỗi lớp con cài đặt riêng, nên khi đăng nhập hệ thống hiển thị đúng chức năng theo loại tài khoản. \texttt{Score.getType()} cho phép ResultController duyệt một danh sách \texttt{List<Score>} chung khi tổng hợp kết quả. & Thêm loại điểm hoặc loại tài khoản mới không phải sửa mã xử lý chung \\ \hline
+Trừu tượng & User và Score là lớp trừu tượng, không tạo đối tượng trực tiếp. Các interface Repository và TimeProvider tách nghiệp vụ khỏi cách lưu dữ liệu và cách lấy thời gian. & Có thể đổi cơ sở dữ liệu hoặc giả lập thời gian để kiểm thử chức năng nhắc hạn, khóa nộp \\ \hline
+\end{longtable}
+
+\subsection{Phân loại lớp theo mô hình Boundary -- Control -- Entity}
+
+Mỗi use case được xử lý bởi ba loại lớp: lớp biên (Boundary) nhận thao tác của tác nhân, lớp điều khiển (Control) điều phối luồng xử lý, lớp thực thể (Entity) giữ dữ liệu và quy tắc nghiệp vụ. Tác nhân chỉ làm việc với Boundary, Boundary chỉ gọi Control, và Control thao tác trên các Entity. Bảng dưới là cơ sở để vẽ sơ đồ tuần tự ở chương sau.
+
+\begin{longtable}{|L{3.2cm}|L{3.1cm}|L{3.9cm}|L{4.1cm}|}\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Use case} & \textbf{Boundary} & \textbf{Control} & \textbf{Entity chính} \\
+\hline
+\endfirsthead
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Use case} & \textbf{Boundary} & \textbf{Control} & \textbf{Entity chính} \\
+\hline
+\endhead
+\hline
+\endfoot
+UC01 Đăng ký GVHD & RegistrationUI & RegistrationController & ThesisRound, Student, SupervisionRequest \\ \hline
+UC02 Duyệt đăng ký & RequestReviewUI & RegistrationController & SupervisionRequest, Thesis, ChatBox \\ \hline
+UC04 Nộp báo cáo từng đợt & SubmissionUI & SubmissionController & Thesis, Submission, ProgressComment \\ \hline
+UC05 Nhận xét từng đợt & ProgressReviewUI & ProgressCommentController & Thesis, Submission, ProgressComment \\ \hline
+UC09 Xác nhận điều kiện bảo vệ & DefenseApprovalUI & DefenseEligibilityController & Thesis, FinalReport, SupervisorScore \\ \hline
+UC10 Phân công phản biện & ReviewerAssignmentUI & ReviewAssignmentController & Thesis, ReviewAssignment, ChatBox \\ \hline
+UC13 Lập hội đồng & CommitteeUI & CommitteeController & Committee, CommitteeMember, Thesis, ReviewEvaluation \\ \hline
+UC15 Công bố kết quả & ResultUI & ResultController & Thesis, Score, Result \\ \hline
+\end{longtable}
+
+Ví dụ cộng tác giữa ba loại lớp trong UC01:
+\begin{enumerate}
+  \item Sinh viên mở RegistrationUI; giao diện chuyển yêu cầu cho RegistrationController.
+  \item RegistrationController hỏi ThesisRound còn thời gian đăng ký không, hỏi Student đủ điều kiện tín chỉ và chưa có đăng ký đang chờ.
+  \item RegistrationController lấy danh sách giảng viên còn hạn mức từ ThesisRound để giao diện hiển thị.
+  \item Sinh viên chọn giảng viên; RegistrationController tạo SupervisionRequest ở trạng thái Chờ duyệt và gửi thông báo cho giảng viên.
+\end{enumerate}
+
+\subsection{Vòng đời của lớp Thesis}
+
+Thesis là lớp có nhiều trạng thái nhất; mỗi lần chuyển trạng thái ứng với một use case và một phương thức của lớp. Các trạng thái này chính là các giá trị của enum \texttt{ThesisStatus} ở phần thiết kế.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=1.35cm, y=1.1cm,
+  st/.style={draw, rounded corners=6pt, font=\footnotesize, minimum height=0.8cm, minimum width=2.6cm, align=center},
+  tr/.style={-{Stealth[length=6pt]}},
+  lb/.style={font=\scriptsize, align=center},
+  ini/.style={circle, fill=black, inner sep=0pt, minimum size=8pt},
+  fin/.style={circle, draw, fill=black, inner sep=0pt, minimum size=6pt, double, double distance=1.5pt}]
+\node[ini] (start) at (0,2.4) {};
+\node[st] (s1) at (0,0) {Đang thực hiện};
+\node[st] (s2) at (4.2,0) {Đã nộp\\báo cáo cuối};
+\node[st] (s3) at (8.4,0) {Đủ điều kiện\\bảo vệ};
+\node[st] (s4) at (12.6,0) {Đang phản biện};
+\node[st] (s5) at (12.6,-2.8) {Sẵn sàng bảo vệ};
+\node[st] (s6) at (8.4,-2.8) {Đã bảo vệ};
+\node[st] (s7) at (4.2,-2.8) {Đã công bố\\kết quả};
+\node[fin] (end1) at (1.2,-2.8) {};
+\node[st] (s8) at (4.2,2.4) {Không được\\bảo vệ};
+\node[fin] (end2) at (7.2,2.4) {};
+\draw[tr] (start) -- node[lb, right]{duyệt đăng ký (UC02)} (s1);
+\draw[tr] (s1) -- node[lb, above]{nộp báo cáo\\cuối (UC08)} (s2);
+\draw[tr] (s2) -- node[lb, above]{GVHD đồng\\ý (UC09)} (s3);
+\draw[tr] (s2) -- node[lb, right]{GVHD không đồng ý (UC09)} (s8);
+\draw[tr] (s8) -- (end2);
+\draw[tr] (s3) -- node[lb, above]{phân công\\phản biện (UC10)} (s4);
+\draw[tr] (s4) -- node[lb, right]{xếp vào hội đồng (UC13)} (s5);
+\draw[tr] (s5) -- node[lb, above]{buổi bảo vệ\\kết thúc} (s6);
+\draw[tr] (s6) -- node[lb, above]{công bố kết\\quả (UC15)} (s7);
+\draw[tr] (s7) -- (end1);
+\end{tikzpicture}}
+\caption{Sơ đồ trạng thái của lớp Thesis}
+\end{figure}
+
+Nhờ đóng gói, mỗi phương thức chuyển trạng thái tự kiểm tra trạng thái hiện tại: ví dụ \texttt{setReviewer()} chỉ hợp lệ khi đồ án đang ở trạng thái Đủ điều kiện bảo vệ.

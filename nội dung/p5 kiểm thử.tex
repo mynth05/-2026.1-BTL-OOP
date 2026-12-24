@@ -1,0 +1,476 @@
+\section{Kiểm thử và Đánh giá Hệ thống}
+
+Hoạt động kiểm thử (Testing) được thực hiện dựa trên phương pháp kiểm thử hộp đen (Black-box testing), tập trung vào việc xác minh các chức năng nghiệp vụ so với yêu cầu đã đề ra. Dưới đây là danh sách các ca kiểm thử (Test Cases) tiêu biểu cho các phân hệ chính.
+
+\subsection{Xác thực tài khoản}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+        \hline \rowcolor[HTML]{FFC0CB}
+        \textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+        \hline
+        AUTH-01 & Đăng nhập hệ thống thành công & Tài khoản Admin đã được khởi tạo & 1. Truy cập trang Login \newline 2. Nhập đúng Username/Password \newline 3. Nhấn nút "Đăng nhập" & Hệ thống xác thực thành công và điều hướng tới Dashboard. \\
+        \hline
+        AUTH-02 & Đăng nhập thất bại (Sai thông tin) & Không & 1. Truy cập trang Login \newline 2. Nhập sai mật khẩu \newline 3. Nhấn nút "Đăng nhập" & Hệ thống từ chối truy cập và hiển thị thông báo lỗi cụ thể. \\
+        \hline
+    \end{tabular}
+    \caption{Kịch bản kiểm thử chức năng Đăng nhập}
+\end{table}
+\subsubsection{Đăng nhập thành công}
+    % --- Ảnh thứ nhất ---
+    \begin{minipage}{0.4\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_1/1.png}
+        \caption{Giao diện nhập liệu}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_1/2.png}
+        \caption{Kết quả phản hồi}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    
+    \subsubsection{Đăng nhập thất bại}
+ \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{Pic/test_case/6_1/3.png}
+        \caption{Thông báo đăng nhập thất bại}
+        \label{fig:placeholder}
+    \end{figure}   
+    
+\subsection{Quy trình Kiểm soát Xe vào (Check-in)}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+        \hline \rowcolor[HTML]{FFC0CB}
+        \textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+        \hline
+        CI-01 & Check-in vé lượt (Khách vãng lai) & Nhân viên đã đăng nhập hệ thống & 1. Camera nhận diện biển số \newline 2. Nhân viên xác nhận thông tin \newline 3. Nhấn "Check-in" & Hệ thống lưu Log, khởi tạo Session và in vé giấy (nếu có). \\
+        \hline
+        CI-02 & Check-in vé tháng (Thành viên) & Khách hàng có vé tháng còn hiệu lực & 1. Chọn chế độ "Vé tháng" \newline 2. Quét thẻ (Card ID) hoặc nhập biển số đăng ký & Hệ thống tự động đối chiếu, mở barie và ghi log (không in vé). \\
+        \hline
+    \end{tabular}
+    \caption{Kịch bản kiểm thử quy trình Check-in}
+\end{table}
+
+\subsubsection{Xe vào với vé lượt}
+\begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci01/1.png}
+        \caption{Chọn loại xe và nhập biển số xe vào}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci01/2.png}
+        \caption{In ra vé lượt và đưa cho khách}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+
+\begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci01/3.png}
+        \caption{Cập nhật trạng thái check - in thành công}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci01/4.png}
+        \caption{Xem thông tin các xe đang gửi trong bãi}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+
+\subsubsection{Xe vào với vé tháng}
+\begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci02/1.png}
+        \caption{Khách quẹt vé và thông tin tự động hiển thị trên màn hình}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_2/ci02/2.png}
+        \caption{Lưu lại giao dịch đã check - in}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+
+
+
+\subsection{Quy trình Kiểm soát Xe ra (Check-out)}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+        \hline \rowcolor[HTML]{FFC0CB}
+        \textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+        \hline
+        CO-01 & Check-out vé lượt thông thường & Xe đã có Session (đang trong bãi) & 1. Nhập biển số hoặc quét mã vé \newline 2. Hệ thống tính tiền \newline 3. Xác nhận thanh toán & Hiển thị chính xác phí gửi xe, cập nhật trạng thái Session thành "Ended". \\
+        \hline
+        CO-02 & Xử lý sự cố mất vé & Xe đang gửi trong bãi & 1. Chọn chức năng "Mất vé" \newline 2. Nhập biển số xe \newline 3. Xác nhận xử phạt & Hệ thống áp dụng mức phí phạt mất vé và cho phép check-out. \\
+        \hline
+    \end{tabular}
+    \caption{Kịch bản kiểm thử quy trình Check-out}
+\end{table}
+
+\subsubsection{Xe ra vé lượt thông thường}
+\begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_3/CO01/1.png}
+        \caption{Hiển thị biển số xe ra và phí gửi xe}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_3/CO01/2.png}
+        \caption{Hiển thị mã QR thanh toán}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Pic/test_case/6_3/CO01/3.png}
+    \caption{Hiển thị lịch sử ghi nhận thanh toán và check out}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{Xe ra vé tháng}
+\paragraph{Vé tháng hợp lệ}
+\begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_3/CO02/1.png}
+        \caption{Khách quẹt thẻ và thông tin tự động cập nhật}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    \hfill 
+    % --- Ảnh thứ hai ---
+    \begin{minipage}{0.5\textwidth}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{Pic/test_case/6_3/CO02/2.png}
+        \caption{Vé tháng hợp lệ và xe ra miễn phí}
+        \label{fig:placeholder}
+    \end{figure}
+    \end{minipage}
+    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Pic/test_case/6_3/CO02/3.png}
+    \caption{Hiển thị lịch sử ghi nhận check out}
+    \label{fig:placeholder}
+\end{figure}
+
+\paragraph{Vé tháng không hợp lệ}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Pic/test_case/6_3/CO02.png}
+    \caption{Thông báo vé tháng bị lỗi, cần xử lý khác}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Quản lý Vé tháng (Membership Management)}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+        \hline \rowcolor[HTML]{FFC0CB}
+        \textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+        \hline
+        MEM-01 & Đăng ký vé tháng mới & Đã đăng nhập quyền quản lý & 1. Nhập thông tin khách hàng/xe \newline 2. Chọn gói cước \newline 3. Xác nhận đăng ký & Vé mới xuất hiện trong danh sách "Active", dữ liệu được đồng bộ. \\
+        \hline
+        MEM-02 & Gia hạn vé tháng & Vé tháng sắp hoặc đã hết hạn & 1. Tìm kiếm vé \newline 2. Chọn chức năng "Gia hạn" \newline 3. Xác nhận thanh toán & Ngày hết hạn được cập nhật, lịch sử giao dịch được ghi lại. \\
+        \hline
+        MEM-03 & Hủy vé tháng & Vé đang hoạt động & 1. Chọn vé cần hủy \newline 2. Nhấn "Hủy vé" \newline 3. Xác nhận thao tác & Trạng thái vé chuyển sang "Cancelled" hoặc "Inactive". \\
+        \hline
+    \end{tabular}
+    \caption{Kịch bản kiểm thử chức năng Vé tháng}
+\end{table}
+
+\subsubsection{Đăng ký vé tháng mới}
+\begin{minipage}{0.52\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Pic/test_case/6_4/MEM01/1.png}
+    \caption{Đăng ký vé tháng Motorbike}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM01/2.png}
+    \caption{Xác nhận thông tin đăng ký vé tháng}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Pic/test_case/6_4/MEM01/3.png}
+    \caption{Hiển thị mã QR thanh toán}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM01/4.png}
+    \caption{Giao diện đang chờ thanh toán}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Pic/test_case/6_4/MEM01/5.png}
+    \caption{Xác nhận thanh toán thành công}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM01/Screenshot 2026-01-17 134520.png}
+    \caption{Giao diện tổng quát vé tháng}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\subsubsection{Gia hạn vé tháng}
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Pic/test_case/6_4/MEM02/1.png}
+    \caption{Chọn thời gian gia hạn vé tháng}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM02/2.png}
+    \caption{Mã QR thanh toán phí gia hạn}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Pic/test_case/6_4/MEM02/3.png}
+    \caption{Lịch sử đăng ký/gia hạn vé tháng}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{Hủy vé tháng}
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM03/1.png}
+    \caption{Chọn 1 vé tháng và chọn hủy vé}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM03/2.png}
+    \caption{Nhập lý do hủy vé}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM03/3.png}
+    \caption{Thông báo đã hủy vé thành công}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6_4/MEM03/4.png}
+    \caption{Lịch sử các vé đã hủy}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+
+\subsection{Phân hệ Báo cáo và Thống kê}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+        \hline
+        \rowcolor[HTML]{FFC0CB}
+        \textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+        \hline
+        REP-01 & Truy xuất báo cáo doanh thu & Tài khoản có quyền Admin & 1. Truy cập module Báo cáo \newline 2. Chọn khoảng thời gian (Ngày/Tháng) \newline 3. Nhấn "Làm mới/Xem" & Biểu đồ và bảng số liệu hiển thị chính xác tổng doanh thu theo bộ lọc. \\
+        \hline
+    \end{tabular}
+    \caption{Kịch bản kiểm thử chức năng Báo cáo}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Pic/test_case/6_5/1.png}
+    \caption{Giao diện xem báo cáo quản lý bãi xe}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Phân quyền người dùng và chỉnh sửa chính sách}
+
+\begin{longtable}{|p{2cm}|p{3.5cm}|p{3cm}|p{3.5cm}|p{3cm}|}
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{Mã kịch bản} & \textbf{Mô tả kịch bản} & \textbf{Tiền điều kiện} & \textbf{Các bước thực hiện} & \textbf{Kết quả mong đợi} \\
+\hline
+\endhead
+
+US-01 & Thêm người dùng mới&
+Admin đã đăng nhập, có quyền Quản lý người dùng &
+1) Mở màn hình Người dùng $\rightarrow$ Thêm mới \newline
+2) Nhập tên đăng nhập, mật khẩu và vai trò tài khoản mới\newline
+3) Bấm Lưu &
+Tạo user thành công, hiển thị trong danh sách, thông báo ``Thêm thành công'' \\
+\hline
+
+US-02 & Sửa thông tin người dùng (hợp lệ) &
+Admin đã đăng nhập, user tồn tại &
+1) Chọn user $\rightarrow$ Sửa \newline
+2) Cập nhật thông tin \newline
+3) Lưu &
+Cập nhật thành công, dữ liệu mới hiển thị trong danh sách/chi tiết \\
+\hline
+
+US-03 & Xóa người dùng &
+Admin đã đăng nhập, user tồn tại &
+1) Chọn user $\rightarrow$ Xóa \newline
+2) Xác nhận Đồng ý &
+User bị xóa và không còn trên hệ thống \\
+\hline
+
+PR-01 & Thay đổi giá vé lượt &
+Admin đã đăng nhập, có quyền Cấu hình giá &
+1) Mở Cấu hình $\rightarrow$ Giá vé \newline
+2) Chọn loại xe và nhập giá vé lượt mới \newline
+3) Lưu &
+Lưu thành công, giá mới áp dụng cho giao dịch phát sinh sau thời điểm cập nhật \\
+\hline
+
+
+PR-02 & Thay đổi giá vé tháng &
+Admin đã đăng nhập, có quyền Cấu hình giá &
+1) Vào Giá vé \newline
+2) chọn loại xe và Nhập giá vé tháng mới \newline
+3) Lưu &
+Lưu thành công, giá mới áp dụng cho đăng ký/gia hạn tháng sau thời điểm cập nhật \\
+\hline
+\end{longtable}
+
+
+
+\subsubsection{Thêm/Sửa/Xóa người dùng}
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6.6/M1/1.png}
+    \caption{Tạo tài khoản người dùng mới}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6.6/M1/2.png}
+    \caption{Màn hình đã thêm thành công}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Pic/test_case/6.6/M1/3.png}
+    \caption{Màn hình sửa thông tin người dùng}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6.6/M1/4.png}
+    \caption{Chọn người dùng và xác nhận xóa}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Pic/test_case/6.6/M1/5.png}
+    \caption{Màn hình sai khi đã xóa thành công}
+    \label{fig:placeholder}
+\end{figure}
+\end{minipage}
+
+\subsubsection{Chỉnh sửa giá vé gửi xe lượt}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Pic/test_case/6.6/M2/1.png}
+    \caption{Màn hình chỉnh sửa giá vé lượt     
+    của từng loại xe, theo giờ và ngày/đêm }
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{Chỉnh sửa giá vé gửi xe tháng}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Pic/test_case/6.6/M3/1.png}
+    \caption{Màn hình chỉnh sửa giá vé tháng
+    của từng loại xe}
+    \label{fig:placeholder}
+\end{figure}

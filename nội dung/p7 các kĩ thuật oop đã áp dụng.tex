@@ -1,0 +1,154 @@
+\newpage
+\section{Kĩ thuật Lập trình hướng đối tượng áp dụng}
+Báo cáo đã cụ thể cách thức các nguyên lý nền tảng và kỹ thuật nâng cao của Lập trình Hướng đối tượng được hiện thực hóa trong hệ thống, thông qua việc định nghĩa các lớp, phương thức và cấu trúc kiến trúc hệ thống.
+\subsection{Các Nguyên lý Cốt lõi của OOP}
+\subsubsection{Nguyên lý Trừu tượng hóa}
+Nguyên lý trừu tượng hóa được áp dụng để mô hình hóa các thực thể thế giới thực thành các lớp phần mềm bằng cách trích xuất các đặc điểm quan trọng và loại bỏ các chi tiết cài đặt phức tạp không cần thiết.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Lớp \texttt{Vehicle}:}  
+  Thay vì mô tả chi tiết kỹ thuật cơ khí của phương tiện, hệ thống chỉ trừu tượng hóa các thông tin cần thiết cho nghiệp vụ gửi xe như \texttt{LicensePlate} (Biển số), \texttt{Type} (Loại xe) và phương thức trừu tượng \texttt{getFeeFactor()} (Hệ số tính phí).
+
+  \item \textbf{Lớp \texttt{ParkingSession}:}  
+  Quá trình gửi xe được mô hình hóa thành một đối tượng phiên (\texttt{Session}) quản lý trạng thái vào/ra thông qua các thuộc tính \texttt{EntryTime}, \texttt{ExitTime}, \texttt{Status} mà không cần quan tâm đến cách dữ liệu được lưu trữ vật lý trong cơ sở dữ liệu.
+\end{itemize}
+
+\subsubsection{Nguyên lý Đóng gói}
+Nguyên lý đóng gói được sử dụng để che giấu trạng thái bên trong của đối tượng và chỉ cho phép truy cập thông qua các giao diện công khai, đảm bảo tính toàn vẹn của dữ liệu.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Sử dụng Properties:}  
+  Trong các lớp Entity như \texttt{Ticket} và \texttt{Account}, dữ liệu được khai báo là \texttt{private fields} (ngầm định hoặc tường minh) và truy cập thông qua \texttt{public properties} với \texttt{get;} và \texttt{set;}. Điều này ngăn chặn việc gán giá trị không hợp lệ trực tiếp từ bên ngoài.
+
+  \item \textbf{Kiến trúc Layered:}  
+  Tại \texttt{CheckOutController}, các chi tiết xử lý nghiệp vụ được đóng gói bên trong \texttt{CheckOutUseCase} và các chi tiết truy xuất dữ liệu được đóng gói trong \texttt{ParkingRepository}. Controller không thể truy cập trực tiếp các câu lệnh lấy dữ liệu hay cấu trúc bảng, mà phải thông qua các phương thức công khai như \texttt{FindById()} hoặc \texttt{Save()}.
+\end{itemize}
+
+\subsubsection{Nguyên lý Kế thừa}
+Nguyên lý kế thừa được áp dụng để tái sử dụng mã nguồn và xây dựng mối quan hệ phân cấp ``is-a'' (là một loại) giữa các lớp.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Phân cấp \texttt{Vehicle}:}  
+  Lớp \texttt{Car} và \texttt{Motorbike} được khai báo kế thừa từ lớp cơ sở \texttt{Vehicle} (Cú pháp: \texttt{class Car : Vehicle}). Các lớp con này tự động sở hữu các thuộc tính chung như \texttt{LicensePlate}, \texttt{Photo} mà không cần khai báo lại, đồng thời được mở rộng các đặc tính riêng biệt như \texttt{getFeeFactor()}.
+
+  \item \textbf{Phân cấp \texttt{UserAccount}:}  
+  Hệ thống định nghĩa lớp cha \texttt{UserAccount} chứa thông tin đăng nhập cơ bản (\texttt{Username}, \texttt{PasswordHash}). Các lớp \texttt{AdminAccount} và \texttt{AttendantAccount} kế thừa từ đây để tái sử dụng logic xác thực, chỉ cài đặt thêm các quyền \texttt{Permissions} đặc thù.
+\end{itemize}
+
+\subsubsection{Nguyên lý Đa hình}
+
+Tính đa hình được khai thác triệt để thông qua cơ chế ghi đè phương thức (\texttt{Overriding}) và sử dụng Interface, cho phép hệ thống xử lý linh hoạt các đối tượng khác nhau theo cùng một cách thức.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Ghi đè phương thức (Override):}  
+  Phương thức \texttt{getFeeFactor()} được định nghĩa \texttt{virtual} hoặc \texttt{abstract} ở lớp cha \texttt{Vehicle}. Tại lớp con \texttt{Car}, phương thức này được override để trả về giá trị \texttt{1.0}, trong khi tại \texttt{Motorbike} trả về \texttt{0.5}. Khi tính toán, hệ thống gọi \texttt{vehicle.getFeeFactor()} và kết quả phụ thuộc vào đối tượng thực tế lúc chạy (\texttt{Runtime}).
+
+  \item \textbf{Strategy Pattern:}  
+  Áp dụng đa hình qua Interface \texttt{PricingPolicy}. Các lớp \texttt{SessionPricingPolicy} và \texttt{LostTicketFeePolicy} cùng cài đặt phương thức \texttt{calculateFee()}. \texttt{CheckOutUseCase} chỉ phụ thuộc vào \texttt{PricingPolicy}, cho phép thay đổi thuật toán tính giá (theo giờ hoặc phạt mất vé) ngay tại thời điểm chạy mà không sửa đổi mã nguồn.
+\end{itemize}
+
+\subsection{Các kỹ thuật thiết kế lớp nâng cao}
+\subsubsection{Quan hệ Kết tập}
+
+Kỹ thuật này được sử dụng để xây dựng các đối tượng phức tạp từ các đối tượng đơn giản hơn, thể hiện quan hệ ``Has-a'' (Có một).
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Lớp \texttt{ParkingSession}:}  
+  Được thiết kế chứa tham chiếu đến đối tượng \texttt{Vehicle} và \texttt{Ticket} (Ví dụ: \texttt{public Vehicle VehicleDetails \{ get; set; \}}). \texttt{ParkingSession} không đứng độc lập mà được cấu thành bởi xe và vé, phản ánh đúng mô hình thực tế là một phiên gửi xe ``có một'' chiếc xe và ``có một'' vé.
+\end{itemize}
+
+
+\subsubsection{Thành viên Tĩnh (static Member)}
+
+Các thành viên tĩnh thuộc về lớp thay vì thuộc về một thể hiện cụ thể, thường được sử dụng để cung cấp các dịch vụ tiện ích toàn cục hoặc quản lý dữ liệu dùng chung cho toàn bộ hệ thống.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Lớp \texttt{SystemTimeProvider}:}  
+  Được thiết kế để cung cấp thời gian hiện tại của hệ thống thông qua phương thức \texttt{nowDateTime()} cho toàn bộ các Controller và Service. Việc sử dụng cơ chế này thay vì gọi trực tiếp thời gian hệ thống giúp đồng bộ hóa thời gian xử lý và hỗ trợ giả lập thời gian trong quá trình kiểm thử.
+\end{itemize}
+
+\subsection{Kiến trúc và Cấu trúc Hệ thống}
+\subsubsection{Kỹ thuật Interface}
+
+Giao diện (Interface) định nghĩa một bản hợp đồng bao gồm các phương thức mà một lớp phải thực thi, giúp tách biệt phần định nghĩa hành vi khỏi phần cài đặt chi tiết và hỗ trợ giảm sự phụ thuộc giữa các thành phần.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Interface \texttt{IPaymentGateway}:}  
+  Định nghĩa phương thức \texttt{requestPayment()}. Hệ thống chỉ giao tiếp với interface này để xử lý thanh toán, giúp dễ dàng thay đổi nhà cung cấp thanh toán (\texttt{Momo}, \texttt{VNPay}, \ldots) mà không ảnh hưởng đến mã nguồn chính.
+
+  \item \textbf{Interface \texttt{PricingPolicy}:}  
+  Định nghĩa hành vi tính phí \texttt{calculate()}. Các thuật toán tính phí phức tạp được ẩn giấu sau giao diện này, cho phép \texttt{CheckOutUseCase} gọi tính tiền mà không cần biết chi tiết logic bên trong.
+\end{itemize}
+
+\subsubsection{Lập trình Tổng quát (Generic)}
+
+Kỹ thuật Generics được sử dụng để xây dựng các thành phần có thể tái sử dụng cho nhiều kiểu dữ liệu khác nhau, đảm bảo an toàn kiểu.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Repository Pattern:}  
+  Hệ thống định nghĩa Interface \texttt{IBaseRepository<T>} và lớp thực thi \texttt{BaseRepository<T>}.
+
+  \item \textbf{Cụ thể:}  
+  Thay vì viết các hàm \texttt{FindById} riêng cho \texttt{Vehicle}, \texttt{Customer}, \texttt{Ticket}, hệ thống sử dụng tham số kiểu \texttt{T} (ví dụ: \texttt{public T FindById(int id)}). Khi cần quản lý \texttt{Vehicle}, hệ thống khởi tạo \texttt{BaseRepository<Vehicle>}, trình biên dịch tự động thay thế \texttt{T} bằng \texttt{Vehicle}.
+\end{itemize}
+
+\subsubsection{Kỹ thuật Tập hợp}
+
+Collections cung cấp các cấu trúc dữ liệu linh hoạt để lưu trữ, quản lý và thao tác với nhóm các đối tượng, hỗ trợ các thuật toán tìm kiếm và duyệt danh sách hiệu quả..
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Lớp \texttt{ParkingLot}:}  
+  Sử dụng \texttt{List<ParkingZone>} để quản lý danh sách các khu vực đỗ xe. Khi xe vào, hệ thống duyệt qua tập hợp này để tìm khu vực còn trống thông qua phương thức \texttt{findZone()}.
+\end{itemize}
+
+\subsection{Xử lý Hành vi và Luồng điều khiển}
+\subsubsection{Xử lý Ngoại lệ}
+
+Cơ chế này giúp tách biệt logic xử lý lỗi khỏi logic nghiệp vụ chính, đảm bảo luồng chương trình rõ ràng.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Custom Exception:}  
+  Định nghĩa các lớp ngoại lệ riêng như \texttt{TicketExpiredException} hay \texttt{BlacklistVehicleException} kế thừa từ lớp \texttt{Exception} cơ sở.
+
+  \item \textbf{Cơ chế Throw/Try-Catch:}  
+  Trong \texttt{checkOutUseCase}, nếu phát hiện vé hết hạn, hệ thống chủ động \texttt{throw new TicketExpiredException()}. Tầng Controller sẽ \texttt{catch} ngoại lệ này để hiển thị thông báo lỗi cụ thể cho người dùng thay vì để chương trình bị crash.
+\end{itemize}
+
+\subsubsection{Cơ chế Uỷ thác (Delegate) }
+
+Delegate là một kiểu dữ liệu tham chiếu đến các phương thức, cho phép truyền phương thức như một tham số, hỗ trợ mô hình callback hoặc đóng gói hành vi xử lý.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Lớp \texttt{UnitOfWork} :}  
+  Trong phương thức \texttt{runInTx(fn)}, tham số \texttt{fn} đóng vai trò là một delegate (hàm uỷ thác). \texttt{PaymentController} sẽ truyền một khối lệnh xử lý nghiệp vụ vào \texttt{runInTx}. \texttt{UnitOfWork} sẽ chịu trách nhiệm gọi delegate này trong phạm vi của một Transaction (bắt đầu, thực thi, commit/rollback), giúp tách biệt logic giao dịch khỏi logic nghiệp vụ.
+\end{itemize}
+\subsubsection{Strategy Pattern}
+Mẫu thiết kế này cho phép định nghĩa một tập hợp các thuật toán, đóng gói từng thuật toán lại và làm cho chúng có thể thay thế lẫn nhau linh hoạt ngay tại thời điểm chạy (Runtime).
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Hệ thống Tính phí:}  
+  Thông qua interface \texttt{PricingPolicy}, hệ thống cài đặt các chiến lược cụ thể như \texttt{SessionPricingPolicy} (tính theo giờ/lượt) và \texttt{LostTicketFeePolicy} (tính phí phạt mất vé).  
+  Tại \texttt{CheckOutUseCase}, tuỳ thuộc vào tình huống (khách có vé hay mất vé), hệ thống sẽ có chiến lược phù hợp để tính toán số tiền mà không cần dùng nhiều câu lệnh \texttt{if-else} phức tạp.
+\end{itemize}
+
+\subsubsection{Repository Pattern }
+
+Mẫu thiết kế này tạo ra một lớp trung gian giữa tầng logic nghiệp vụ và tầng truy cập dữ liệu, giúp tập trung hóa logic truy vấn và ẩn giấu các chi tiết kỹ thuật về cơ sở dữ liệu.
+
+\hi{Cách thức áp dụng:}
+\begin{itemize}
+  \item \textbf{Các lớp Repository:}  
+  Hệ thống sử dụng \texttt{ParkingSessionRepository}, \texttt{ICustomerRepository}, \texttt{IPaymentRepository}. Các Controller (như \texttt{CheckOutController}, \texttt{MembershipController}) không truy cập trực tiếp vào cơ sở dữ liệu mà gọi thông qua các phương thức của Repository như \texttt{GetById}, \texttt{Save}. Điều này giúp code nghiệp vụ sạch hơn và dễ dàng kiểm thử.
+\end{itemize}

@@ -1,0 +1,1335 @@
+\newpage
+\section{Mô hình hóa sơ đồ Use Case}
+\subsection{Danh sách Actor}
+
+Sau khi mô tả được hệ thống và xác định được các vai trò, đối tượng cũng như yêu cầu của hệ thống, thì hệ thống sẽ bao gồm các actor như sau:
+\begin{itemize}
+    \item \hi{Sinh viên (Student):} đăng ký giảng viên hướng dẫn, trao đổi qua box chat, nộp báo cáo từng đợt, nộp báo cáo cuối kèm tên đề tài, xem nhận xét và kết quả.
+    \item \hi{Giảng viên hướng dẫn (Supervisor):} duyệt đăng ký, trao đổi với sinh viên, nhận xét từng đợt, xác nhận điều kiện bảo vệ và nhập điểm hướng dẫn.
+    \item \hi{Giảng viên phản biện (Reviewer):} xem hồ sơ và nhận xét hai đợt của giảng viên hướng dẫn, trao đổi với sinh viên, cập nhật nhận xét và điểm phản biện.
+    \item \hi{Giảng viên hội đồng (Committee Member):} xem hồ sơ và đánh giá phản biện của đồ án trong hội đồng, nhập điểm bảo vệ.
+    \item \hi{Quản trị (Admin):} quản lý tài khoản, danh mục và đợt đồ án, phân công giảng viên phản biện, lập hội đồng, công bố kết quả, xem thống kê.
+    \item \hi{Hệ thống (Scheduler):} tác nhân thời gian, tự động nhắc hạn, khóa chức năng nộp khi hết hạn, kiểm tra điều kiện làm đồ án, chuyển nhận xét cho phản biện, chuyển đánh giá phản biện cho hội đồng và nhắc giảng viên nhập điểm trước hạn nhập điểm.
+\end{itemize}
+
+Giảng viên hướng dẫn, giảng viên phản biện và giảng viên hội đồng là ba vai trò của cùng một actor cha là Giảng viên; trên sơ đồ use case, ba actor này kế thừa (generalization) từ Giảng viên. Use case Đăng nhập gắn với mọi actor là người dùng.
+\subsection{Sơ đồ use case}
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=1.1\linewidth]{Pic/Sơ đồ use case.drawio (1).png}
+        \caption{Sơ đồ use case của hệ thống}
+        \label{fig:placeholder}
+    \end{figure}
+ 
+\subsection{Đặc tả các use case}
+
+% tui sửa: UC01 đến UC22 thay mọi mũi tên trong luồng thay thế bằng dấu hai chấm
+
+% ================= UC01 =================
+\subsubsection*{1. Đăng ký giảng viên hướng dẫn (UC01)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Đăng ký giảng viên hướng dẫn \\
+\hline
+
+\textbf{Chức năng} &
+Sinh viên gửi yêu cầu được hướng dẫn tới một giảng viên sau khi đã trao đổi với giảng viên qua email. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên \\
+\hline
+
+% tui sửa: "chọn chức năng" thành "mở chức năng Đăng ký hướng dẫn"
+\textbf{Sự kiện kích hoạt} &
+Sinh viên chọn chức năng Đăng ký hướng dẫn. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Sinh viên đã đăng nhập. \newline
+(2) Đợt đồ án đang trong thời gian đăng ký. \newline
+(3) Sinh viên chưa có đăng ký đang chờ duyệt hoặc đã được duyệt trong đợt. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Một đăng ký được tạo ở trạng thái Chờ duyệt. \newline
+(2) Giảng viên được chọn nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống thực hiện Kiểm tra điều kiện làm đồ án (UC21, \textless\textless include\textgreater\textgreater{}) cho sinh viên. \newline
+2. Hệ thống hiển thị danh sách giảng viên còn hạn mức hướng dẫn. \newline
+3. Sinh viên chọn giảng viên và nhập lời nhắn. \newline
+4. Sinh viên xác nhận gửi. \newline
+5. Hệ thống lưu đăng ký ở trạng thái Chờ duyệt. \newline
+6. Hệ thống gửi thông báo tới giảng viên. \\
+\hline
+
+% tui sửa A1: hệ thống ẩn chức năng đăng ký kèm hiển thị lý do (ngưỡng 8 tín chỉ đặt trong tệp cấu hình)
+\textbf{Luồng thay thế} &
+A1. Sinh viên còn trên 8 tín chỉ: hệ thống báo không đủ điều kiện và không hiển thị chức năng đăng ký. \newline
+A2. Đã có đăng ký chờ duyệt hoặc đã được duyệt: báo lỗi, không tạo đăng ký mới. \newline
+A3. Hết thời gian đăng ký: chức năng bị khóa. \newline
+A4. Giảng viên vừa đủ hạn mức trước khi sinh viên gửi: báo lỗi, sinh viên chọn giảng viên khác. \\
+\hline
+
+\end{longtable}
+
+% ================= UC02 =================
+\subsubsection*{2. Duyệt đăng ký hướng dẫn (UC02)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Duyệt đăng ký hướng dẫn \\
+\hline
+
+\textbf{Chức năng} &
+Giảng viên hướng dẫn chấp nhận hoặc từ chối đăng ký; khi chấp nhận, hệ thống tạo đồ án và box chat giữa sinh viên với giảng viên hướng dẫn. \\
+\hline
+
+\textbf{Tác nhân} &
+Giảng viên hướng dẫn \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Giảng viên mở danh sách đăng ký đang chờ duyệt. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Đăng ký ở trạng thái Chờ duyệt. \newline
+(2) Giảng viên là người được sinh viên đăng ký. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Đăng ký chuyển sang Đã duyệt hoặc Từ chối. \newline
+(2) Nếu duyệt: đồ án và box chat sinh viên -- giảng viên hướng dẫn được tạo. \newline
+(3) Sinh viên nhận thông báo kết quả. \newline
+(4) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Giảng viên chọn một đăng ký. \newline
+2. Hệ thống hiển thị thông tin sinh viên và lời nhắn. \newline
+3. Giảng viên chọn Chấp nhận. \newline
+4. Hệ thống kiểm tra hạn mức hướng dẫn của giảng viên. \newline
+5. Hệ thống chuyển đăng ký sang Đã duyệt, tạo đồ án và box chat. \newline
+6. Hệ thống gửi thông báo tới sinh viên. \newline
+7. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+B1. Giảng viên chọn Từ chối: bắt buộc nhập lý do; đăng ký chuyển sang Từ chối, sinh viên nhận thông báo và được đăng ký giảng viên khác. \newline
+B2. Giảng viên đã đủ hạn mức: không cho chấp nhận. \newline
+B3. Đăng ký không gửi tới giảng viên này hoặc không còn ở trạng thái Chờ duyệt: từ chối thao tác. \\
+\hline
+
+\end{longtable}
+
+% ================= UC03 =================
+\subsubsection*{3. Trao đổi qua box chat (UC03)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Trao đổi qua box chat \\
+\hline
+
+\textbf{Chức năng} &
+Gửi, nhận và xem lại tin nhắn giữa sinh viên với giảng viên hướng dẫn hoặc với giảng viên phản biện. Hai bên tự thống nhất lịch gặp qua box chat; lịch không cần cập nhật lên hệ thống. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên; Giảng viên hướng dẫn; Giảng viên phản biện \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Người dùng mở box chat của một đồ án. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Box chat đã được tạo (khi duyệt đăng ký hoặc khi phân công phản biện). \newline
+(2) Người dùng là một trong hai thành viên của box chat. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Tin nhắn được lưu kèm thời điểm gửi và không bị xóa. \newline
+(2) Thành viên còn lại nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống kiểm tra người dùng là thành viên của box chat. \newline
+2. Hệ thống tải toàn bộ lịch sử tin nhắn. \newline
+3. Người dùng nhập nội dung, có thể đính kèm tệp, và gửi. \newline
+4. Hệ thống lưu tin nhắn kèm thời điểm gửi. \newline
+5. Hệ thống gửi thông báo tới thành viên còn lại. \\
+\hline
+
+\textbf{Luồng thay thế} &
+C1. Người dùng không phải thành viên (kể cả quản trị): từ chối truy cập. \newline
+C2. Tệp đính kèm vượt dung lượng cho phép: báo lỗi, không gửi. \newline
+C3. Đợt đã kết thúc: box chat ở chế độ chỉ đọc, chỉ xem được lịch sử. \\
+\hline
+
+\end{longtable}
+
+% ================= UC04 =================
+\subsubsection*{4. Nộp báo cáo từng đợt (UC04)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Nộp báo cáo từng đợt \\
+\hline
+
+\textbf{Chức năng} &
+Sinh viên nộp báo cáo tiến độ và tài liệu cho đợt đánh giá 1 hoặc đợt đánh giá 2. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Sinh viên chọn Nộp báo cáo tại một đợt đánh giá. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Sinh viên có đồ án đang được hướng dẫn. \newline
+(2) Chưa hết hạn nộp của đợt đánh giá. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Bản nộp được lưu và trở thành bản chính thức của đợt. \newline
+(2) Giảng viên hướng dẫn nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Sinh viên chọn đợt đánh giá. \newline
+2. Sinh viên nhập tóm tắt công việc đã làm và đính kèm tệp. \newline
+3. Hệ thống kiểm tra định dạng, dung lượng tệp và thời hạn. \newline
+4. Hệ thống lưu bản nộp, thay thế bản nộp trước đó của đợt nếu có. \newline
+5. Hệ thống gửi thông báo tới giảng viên hướng dẫn. \\
+\hline
+
+% tui thêm D3: nhận xét của đợt đã được công bố thì không cho nộp lại
+\textbf{Luồng thay thế} &
+D1. Tệp không đúng định dạng hoặc quá dung lượng: báo lỗi, không lưu. \newline
+D2. Đã hết hạn: chức năng nộp bị khóa, hệ thống không nhận bài nộp trễ. \newline
+D3. Nhận xét của đợt đã được công bố: không cho nộp lại. \newline
+D4. Đồ án không thuộc sinh viên đang đăng nhập: từ chối thao tác. \\
+\hline
+
+\end{longtable}
+
+% ================= UC05 =================
+\subsubsection*{5. Nhận xét từng đợt (UC05)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Nhận xét từng đợt \\
+\hline
+
+\textbf{Chức năng} &
+Giảng viên hướng dẫn xem bài nộp và cập nhật nhận xét cho từng đợt đánh giá; ở hai đợt này giảng viên chỉ nhận xét, không chấm điểm. \\
+\hline
+
+\textbf{Tác nhân} &
+Giảng viên hướng dẫn \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Giảng viên mở đợt đánh giá của một sinh viên mình hướng dẫn. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Giảng viên là người hướng dẫn đồ án. \newline
+(2) Chưa hết hạn đánh giá của đợt. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Nhận xét được công bố và khóa. \newline
+(2) Sinh viên nhận thông báo và xem được nhận xét qua UC07. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống hiển thị bản nộp chính thức và tệp đính kèm của đợt. \newline
+2. Giảng viên nhập nhận xét. \newline
+3. Giảng viên chọn Công bố. \newline
+4. Hệ thống lưu và khóa nhận xét. \newline
+5. Hệ thống gửi thông báo tới sinh viên. \\
+\hline
+
+\textbf{Luồng thay thế} &
+E1. Sinh viên không nộp bài: giảng viên vẫn phải nhận xét và ghi nhận việc không nộp. \newline
+E2. Nhận xét trống: không cho công bố. \newline
+E3. Giảng viên chọn Lưu nháp: nhận xét chưa hiển thị cho sinh viên và vẫn sửa được. \newline
+E4. Giảng viên không phải người hướng dẫn đồ án: từ chối truy cập. \\
+\hline
+
+\end{longtable}
+
+% ================= UC06 =================
+\subsubsection*{6. Nhắc hạn và khóa nộp (UC06)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Nhắc hạn và khóa nộp \\
+\hline
+
+\textbf{Chức năng} &
+Hệ thống tự động nhắc sinh viên trước các hạn nộp, nhắc giảng viên trước hạn nhận xét và hạn nhập điểm, và khóa chức năng nộp khi hết hạn. \\
+\hline
+
+\textbf{Tác nhân} &
+Hệ thống \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Bộ hẹn giờ chạy định kỳ mỗi ngày và tại thời điểm hết hạn của từng mốc. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Đợt đồ án đang diễn ra và đã có đủ các mốc thời gian. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Người còn việc chưa hoàn thành nhận được thông báo nhắc. \newline
+(2) Chức năng nộp của mốc đã hết hạn bị khóa. \\
+\hline
+
+% tui sửa bước 2: số ngày nhắc là cấu hình, mặc định 3 ngày và 1 ngày
+\textbf{Luồng cơ bản} &
+1. Hệ thống lấy các mốc sắp đến hạn. \newline
+2. Với mốc còn 3 ngày hoặc 1 ngày, hệ thống lọc sinh viên chưa nộp bài, giảng viên chưa nhận xét hoặc chưa nhập điểm. \newline
+3. Hệ thống gửi thông báo tới từng người trong danh sách. \newline
+4. Tại thời điểm hết hạn nộp, hệ thống khóa chức năng nộp của mốc đó. \\
+\hline
+
+\textbf{Luồng thay thế} &
+F1. Quản trị điều chỉnh mốc chưa qua: hệ thống tính lại thời điểm nhắc và thời điểm khóa. \newline
+F2. Không còn ai chưa hoàn thành: không gửi nhắc. \\
+\hline
+
+\end{longtable}
+
+% ================= UC07 =================
+\subsubsection*{7. Xem nhận xét và kết quả (UC07)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Xem nhận xét và kết quả \\
+\hline
+
+\textbf{Chức năng} &
+Sinh viên xem nhận xét hai đợt của giảng viên hướng dẫn, đánh giá của giảng viên phản biện, các điểm thành phần và điểm tổng hợp. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Sinh viên mở trang đồ án của mình hoặc mở một thông báo về nhận xét, kết quả. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Sinh viên đã đăng nhập và có đồ án trong đợt. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Thông tin được hiển thị; dữ liệu không thay đổi. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống lấy các nhận xét đã công bố của đồ án (nhận xét từng đợt, đánh giá phản biện). \newline
+2. Nếu quản trị đã công bố kết quả, hệ thống lấy thêm điểm hướng dẫn, điểm phản biện, điểm hội đồng và điểm tổng hợp. \newline
+3. Hệ thống hiển thị cho sinh viên. \\
+\hline
+
+\textbf{Luồng thay thế} &
+G1. Kết quả chưa công bố: chỉ hiển thị nhận xét, ẩn toàn bộ điểm. \newline
+G2. Nhận xét đang ở dạng nháp: không hiển thị. \\
+\hline
+
+\end{longtable}
+
+% ================= UC08 =================
+\subsubsection*{8. Nộp báo cáo cuối (UC08)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Nộp báo cáo cuối \\
+\hline
+
+\textbf{Chức năng} &
+Sinh viên nộp tên đề tài chính thức và báo cáo cuối. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Sinh viên chọn Nộp báo cáo cuối. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Đồ án đã có nhận xét được công bố của cả hai đợt đánh giá. \newline
+(2) Chưa hết hạn nộp báo cáo cuối. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Bản nộp cuối được lưu và trở thành bản chính thức. \newline
+(2) Tên đề tài được chốt theo bản nộp chính thức và bị khóa khi hết hạn nộp. \newline
+(3) Giảng viên hướng dẫn nhận thông báo cần xác nhận điều kiện bảo vệ. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Sinh viên nhập tên đề tài chính thức. \newline
+2. Sinh viên tải lên báo cáo cuối. \newline
+3. Hệ thống kiểm tra tên đề tài không trống, tệp là PDF và không quá 100 MB. \newline
+4. Sinh viên xác nhận nộp. \newline
+5. Hệ thống lưu bản nộp. \newline
+6. Hệ thống gửi thông báo tới giảng viên hướng dẫn. \\
+\hline
+
+\textbf{Luồng thay thế} &
+I1. Chưa đủ nhận xét của hai đợt: chức năng bị khóa. \newline
+I2. Tệp không phải PDF hoặc quá 100 MB: báo lỗi. \newline
+I3. Nộp lại trước hạn: bản nộp sau cùng thay thế bản trước. \newline
+I4. Hết hạn: không nhận bài. \\
+\hline
+
+\end{longtable}
+
+% ================= UC09 =================
+\subsubsection*{9. Xác nhận điều kiện bảo vệ (UC09)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Xác nhận điều kiện bảo vệ \\
+\hline
+
+\textbf{Chức năng} &
+Giảng viên hướng dẫn quyết định đồ án có đủ điều kiện bảo vệ hay không; có thể nhập luôn điểm hướng dẫn. \\
+\hline
+
+\textbf{Tác nhân} &
+Giảng viên hướng dẫn \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Giảng viên nhận thông báo sinh viên đã nộp báo cáo cuối. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Sinh viên đã nộp báo cáo cuối. \newline
+(2) Giảng viên là người hướng dẫn đồ án. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Đồ án chuyển sang Đủ điều kiện bảo vệ hoặc Không được bảo vệ. \newline
+(2) Nếu đủ điều kiện, đồ án vào danh sách chờ phân công phản biện. \newline
+(3) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Giảng viên xem báo cáo cuối và nhận xét hai đợt. \newline
+2. Giảng viên chọn Đồng ý cho bảo vệ. \newline
+3. Điểm mở rộng \textless\textless Nhập điểm hướng dẫn\textgreater\textgreater{}: giảng viên có thể nhập điểm hướng dẫn ngay (UC14, \textless\textless extend\textgreater\textgreater{}). \newline
+4. Hệ thống cập nhật trạng thái đồ án sang Đủ điều kiện bảo vệ. \newline
+5. Hệ thống gửi thông báo tới sinh viên và quản trị. \newline
+6. Hệ thống ghi nhật ký. \\
+\hline
+
+% tui sửa J2: quá hạn nhập điểm mà chưa nhập thì đồ án không được công bố kết quả
+\textbf{Luồng thay thế} &
+J1. Giảng viên chọn Không đồng ý: bắt buộc ghi lý do; đồ án chuyển sang Không được bảo vệ và dừng lại; sinh viên nhận thông báo. \newline
+J2. Giảng viên không nhập điểm ở bước 3: nhập sau qua UC14, trước hạn nhập điểm do quản trị đặt. \newline
+J3. Giảng viên không phải người hướng dẫn đồ án: từ chối truy cập. \\
+\hline
+
+\end{longtable}
+
+% ================= UC10 =================
+\subsubsection*{10. Phân công giảng viên phản biện (UC10)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Phân công giảng viên phản biện \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị chọn giảng viên phản biện cho đồ án; hệ thống chuyển hồ sơ cho giảng viên phản biện và tạo box chat với sinh viên. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị mở danh sách đồ án chờ phân công phản biện. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Đồ án ở trạng thái Đủ điều kiện bảo vệ. \newline
+(2) Đồ án chưa có giảng viên phản biện. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Phân công phản biện được lưu. \newline
+(2) Giảng viên phản biện xem được báo cáo cuối và nhận xét hai đợt ở chế độ chỉ đọc. \newline
+(3) Box chat sinh viên -- giảng viên phản biện được tạo. \newline
+(4) Giảng viên phản biện và sinh viên nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị chọn đồ án. \newline
+2. Quản trị chọn giảng viên phản biện. \newline
+3. Hệ thống kiểm tra giảng viên phản biện khác giảng viên hướng dẫn. \newline
+4. Hệ thống lưu phân công. \newline
+5. Hệ thống thực hiện Chuyển nhận xét cho phản biện (UC11, \textless\textless include\textgreater\textgreater{}). \newline
+6. Hệ thống tạo box chat sinh viên -- giảng viên phản biện. \newline
+7. Hệ thống gửi thông báo tới giảng viên phản biện và sinh viên. \newline
+8. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+K1. Chọn trùng giảng viên hướng dẫn: báo lỗi, không lưu. \newline
+K2. Đồ án chưa đủ điều kiện bảo vệ: không hiển thị trong danh sách. \newline
+K3. Không chuyển được hồ sơ cho giảng viên phản biện (UC11): hủy phân công vừa lưu và báo lỗi. \\
+\hline
+
+\end{longtable}
+
+% ================= UC11 =================
+\subsubsection*{11. Chuyển nhận xét cho phản biện (UC11)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Chuyển nhận xét cho phản biện \\
+\hline
+
+\textbf{Chức năng} &
+Hệ thống tự động cấp cho giảng viên phản biện quyền xem báo cáo cuối và nhận xét hai đợt của giảng viên hướng dẫn. \\
+\hline
+
+\textbf{Tác nhân} &
+Hệ thống; Giảng viên phản biện (bên nhận) \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị lưu phân công phản biện (UC10 \textless\textless include\textgreater\textgreater{} use case này). \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Phân công phản biện vừa được lưu. \newline
+(2) Đồ án có báo cáo cuối và nhận xét đã công bố của hai đợt. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Giảng viên phản biện xem được báo cáo cuối và nhận xét hai đợt ở chế độ chỉ đọc. \newline
+(2) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống nhận đồ án và giảng viên phản biện từ UC10. \newline
+2. Hệ thống lấy báo cáo cuối và nhận xét đã công bố của hai đợt. \newline
+3. Hệ thống cấp quyền xem chỉ đọc cho giảng viên phản biện. \newline
+4. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+L1. Không lấy được hồ sơ: hủy phân công ở UC10 và báo lỗi cho quản trị. \\
+\hline
+
+\end{longtable}
+
+% ================= UC12 =================
+\subsubsection*{12. Cập nhật đánh giá phản biện (UC12)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Cập nhật đánh giá phản biện \\
+\hline
+
+\textbf{Chức năng} &
+Giảng viên phản biện nhập nhận xét phản biện cho đồ án; có thể nhập luôn điểm phản biện. \\
+\hline
+
+\textbf{Tác nhân} &
+Giảng viên phản biện \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Giảng viên phản biện mở đồ án được phân công. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Giảng viên là người được phân công phản biện đồ án. \newline
+(2) Chưa hết hạn phản biện. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Đánh giá phản biện được công bố và khóa. \newline
+(2) Đồ án đủ điều kiện để xếp vào hội đồng. \newline
+(3) Sinh viên và quản trị nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Giảng viên xem báo cáo cuối và nhận xét hai đợt (đã được chuyển qua UC11). \newline
+2. Giảng viên nhập nhận xét về ưu điểm, hạn chế và câu hỏi cho sinh viên. \newline
+3. Điểm mở rộng \textless\textless Nhập điểm phản biện\textgreater\textgreater{}: giảng viên có thể nhập điểm phản biện ngay (UC14, \textless\textless extend\textgreater\textgreater{}). \newline
+4. Giảng viên chọn Công bố. \newline
+5. Hệ thống lưu và khóa đánh giá. \newline
+6. Hệ thống gửi thông báo tới sinh viên và quản trị. \\
+\hline
+
+% tui sửa M3 cho khớp với J2 của UC09
+\textbf{Luồng thay thế} &
+M1. Nhận xét trống: không cho công bố. \newline
+M2. Giảng viên chọn Lưu nháp: chưa hiển thị cho sinh viên. \newline
+M3. Giảng viên không nhập điểm ở bước 3: nhập sau qua UC14, trước hạn nhập điểm. \\
+\hline
+
+\end{longtable}
+
+% ================= UC13 =================
+\subsubsection*{13. Lập hội đồng bảo vệ (UC13)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Lập hội đồng bảo vệ \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị tạo hội đồng 3 thành viên và xếp đồ án vào hội đồng theo khung giờ. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị chọn Lập hội đồng khi đợt đến giai đoạn bảo vệ. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Có đồ án đã có đánh giá phản biện được công bố. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Hội đồng được lưu với chủ tịch, thư ký, ủy viên và khung giờ. \newline
+(2) Thành viên hội đồng xem được hồ sơ và đánh giá phản biện của các đồ án được xếp. \newline
+(3) Sinh viên và thành viên hội đồng nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị tạo hội đồng và chọn chủ tịch, thư ký, ủy viên. \newline
+2. Quản trị chọn khung giờ và các đồ án. \newline
+3. Hệ thống kiểm tra các ràng buộc về hội đồng. \newline
+4. Hệ thống lưu hội đồng. \newline
+5. Hệ thống thực hiện Chuyển đánh giá phản biện cho hội đồng (UC22, \textless\textless include\textgreater\textgreater{}). \newline
+6. Hệ thống gửi thông báo tới sinh viên và thành viên hội đồng. \newline
+7. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+N1. Không đủ 3 thành viên hoặc thiếu vai trò: không cho lưu. \newline
+N2. Giảng viên hướng dẫn của một đồ án nằm trong hội đồng: không cho xếp đồ án đó. \newline
+N3. Giảng viên đã thuộc hội đồng khác cùng khung giờ: báo lỗi. \newline
+N4. Đồ án chưa có đánh giá phản biện: không hiển thị để xếp. \newline
+N5. Quản trị sửa thành viên hội đồng trước buổi bảo vệ: hệ thống kiểm tra lại các ràng buộc N1–N3, cập nhật hội đồng, thực hiện lại UC22 cho thành viên mới (thu hồi quyền xem của người cũ), gửi thông báo và ghi nhật ký.\\
+\hline
+
+\end{longtable}
+
+% ================= UC14 =================
+\subsubsection*{14. Nhập điểm (hướng dẫn / phản biện / hội đồng) (UC14)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Nhập điểm (hướng dẫn / phản biện / hội đồng) \\
+\hline
+
+\textbf{Chức năng} &
+Giảng viên nhập điểm theo vai trò trên đồ án: giảng viên hướng dẫn nhập điểm hướng dẫn, giảng viên phản biện nhập điểm phản biện, mỗi thành viên hội đồng nhập một phiếu điểm bảo vệ. Use case được gọi riêng hoặc mở rộng (\textless\textless extend\textgreater\textgreater{}) UC09 và UC12. \\
+\hline
+
+\textbf{Tác nhân} &
+Giảng viên hướng dẫn; Giảng viên phản biện; Giảng viên hội đồng \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Giảng viên chọn Nhập điểm trên đồ án, hoặc chọn nhập điểm tại điểm mở rộng của UC09, UC12. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Giảng viên có vai trò tương ứng trên đồ án. \newline
+(2) Điểm hướng dẫn: đồ án đã được xác nhận đủ điều kiện bảo vệ; điểm phản biện: đã có phân công phản biện; điểm hội đồng: buổi bảo vệ đã diễn ra. \newline
+(3) Chưa hết hạn nhập điểm do quản trị đặt và kết quả chưa được công bố. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Điểm được lưu, chưa hiển thị cho sinh viên. \newline
+(2) Đủ 3 phiếu điểm bảo vệ thì điểm hội đồng được tính. \newline
+(3) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống xác định vai trò của giảng viên trên đồ án và loại điểm được nhập. \newline
+2. Giảng viên nhập điểm từ 0 đến 10 (kèm nhận xét với phiếu điểm bảo vệ). \newline
+3. Hệ thống kiểm tra thang điểm và làm tròn đến 0,1. \newline
+4. Hệ thống lưu điểm. \newline
+5. Với phiếu điểm bảo vệ, khi đủ 3 phiếu hệ thống tính điểm hội đồng bằng trung bình cộng. \\
+\hline
+\textbf{Luồng thay thế} &
+O1. Điểm ngoài khoảng 0--10: báo lỗi. \newline
+O2. Giảng viên sửa điểm trước khi công bố: được phép, có ghi nhật ký. \newline
+O3. Hết hạn nhập điểm hoặc kết quả đã công bố: khóa, chỉ quản trị được chỉnh sửa. \\
+\hline
+
+\end{longtable}
+
+% ================= UC15 =================
+\subsubsection*{15. Tổng hợp và công bố kết quả (UC15)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Tổng hợp và công bố kết quả \\
+\hline
+
+\textbf{Chức năng} &
+Hệ thống tính điểm tổng hợp theo trọng số; quản trị kiểm tra và công bố kết quả cho sinh viên. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị chọn Tổng hợp kết quả khi đến hạn công bố của đợt. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Các buổi bảo vệ đã kết thúc. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Điểm tổng hợp của các đồ án đủ điểm được lưu và khóa. \newline
+(2) Sinh viên xem được điểm và nhận thông báo. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị chọn đợt hoặc hội đồng. \newline
+2. Hệ thống kiểm tra từng đồ án đã đủ điểm hướng dẫn, điểm phản biện và điểm hội đồng. \newline
+3. Hệ thống tính điểm tổng hợp theo trọng số trong tệp cấu hình, làm tròn đến 0,1. \newline
+4. Quản trị xem bảng điểm và chọn Công bố. \newline
+5. Hệ thống khóa kết quả và ghi nhật ký. \newline
+6. Hệ thống gửi thông báo tới sinh viên. \\
+\hline
+
+\textbf{Luồng thay thế} &
+P1. Thiếu điểm thành phần: hệ thống liệt kê đồ án và giảng viên chưa nhập điểm, không cho công bố các đồ án đó. \newline
+P2. Cần sửa sau khi công bố: quản trị sửa, hệ thống tính lại điểm tổng hợp và ghi nhật ký. \\
+\hline
+
+\end{longtable}
+
+% ================= UC16 =================
+\subsubsection*{16. Đăng nhập (UC16)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Đăng nhập \\
+\hline
+
+\textbf{Chức năng} &
+Xác thực người dùng bằng email do trường cấp và mật khẩu, sau đó chỉ hiển thị các chức năng đúng với vai trò. \\
+\hline
+
+\textbf{Tác nhân} &
+Sinh viên; Giảng viên (hướng dẫn, phản biện, hội đồng); Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Người dùng mở hệ thống và chọn Đăng nhập. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Người dùng có tài khoản do quản trị cấp và tài khoản đang hoạt động. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Phiên đăng nhập được tạo. \newline
+(2) Trang tổng quan theo vai trò được hiển thị: việc cần làm, hạn sắp tới và thông báo chưa đọc. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Người dùng nhập email và mật khẩu. \newline
+2. Hệ thống kiểm tra email thuộc tên miền của trường và tài khoản tồn tại. \newline
+3. Hệ thống so khớp mật khẩu đã mã hóa. \newline
+4. Hệ thống xác định vai trò: sinh viên, quản trị, hoặc các vai trò của giảng viên trên từng đồ án. \newline
+5. Hệ thống tạo phiên và hiển thị trang tổng quan. \\
+\hline
+
+\textbf{Luồng thay thế} &
+Q1. Sai email hoặc mật khẩu: báo lỗi chung, không cho biết sai thông tin nào. \newline
+Q2. Tài khoản đang bị khóa: từ chối đăng nhập. \newline
+Q3. Sai liên tiếp quá số lần trong tệp cấu hình: tạm khóa đăng nhập của tài khoản. \newline
+Q4. Người dùng quên mật khẩu: liên hệ quản trị để được cấp lại (UC17). \\
+\hline
+
+\end{longtable}
+
+% ================= UC17 =================
+\subsubsection*{17. Quản lý tài khoản và phân quyền (UC17)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Quản lý tài khoản và phân quyền \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị tạo, chỉnh sửa, khóa và mở khóa tài khoản sinh viên, giảng viên; nhập danh sách từ tệp do phòng đào tạo cung cấp; cấp lại mật khẩu. Quản trị chỉ gán loại tài khoản; vai trò của giảng viên trên từng đồ án được hệ thống gán khi duyệt đăng ký (UC02), phân công phản biện (UC10) và lập hội đồng (UC13). \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị mở chức năng Quản lý tài khoản. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Quản trị đã đăng nhập. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Tài khoản được tạo, cập nhật hoặc khóa. \newline
+(2) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị chọn Thêm mới hoặc Nhập từ tệp. \newline
+2. Quản trị nhập hoặc tải lên họ tên, mã, email trường, loại tài khoản, khoa và bộ môn. \newline
+3. Hệ thống kiểm tra dữ liệu bắt buộc và email không trùng. \newline
+4. Hệ thống lưu tài khoản ở trạng thái Hoạt động và cấp mật khẩu ban đầu. \newline
+5. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+R1. Email trùng hoặc thiếu trường bắt buộc: báo lỗi tại dòng đó; các dòng hợp lệ trong tệp vẫn được lưu. \newline
+R2. Quản trị khóa tài khoản: người dùng không đăng nhập được, dữ liệu đồ án giữ nguyên. \newline
+R3. Tài khoản đã có dữ liệu đồ án: không cho xóa, chỉ cho khóa. \\
+\hline
+
+\end{longtable}
+
+% ================= UC18 =================
+\subsubsection*{18. Quản lý danh mục (UC18)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Quản lý danh mục \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị thêm, sửa và ngừng sử dụng các danh mục dùng chung như khoa, bộ môn. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị mở chức năng Quản lý danh mục. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Quản trị đã đăng nhập. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Danh mục được cập nhật và dùng được ở các chức năng khác. \newline
+(2) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị chọn loại danh mục. \newline
+2. Quản trị thêm mới hoặc sửa mã, tên mục. \newline
+3. Hệ thống kiểm tra mã không trùng. \newline
+4. Hệ thống lưu và ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+S1. Mã trùng: báo lỗi, không lưu. \newline
+S2. Mục đang được tài khoản hoặc đồ án sử dụng: không cho xóa, chỉ chuyển sang Ngừng sử dụng. \\
+\hline
+
+\end{longtable}
+
+% ================= UC19 =================
+\subsubsection*{19. Quản lý đợt đồ án (UC19)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Quản lý đợt đồ án \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị tạo đợt đồ án, thiết lập các mốc thời gian, nhập số tín chỉ còn lại của sinh viên và hạn mức hướng dẫn của giảng viên. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị chọn Tạo đợt mới hoặc mở một đợt đã có. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Quản trị đã đăng nhập. \newline
+(2) Đã có tài khoản sinh viên và giảng viên của khoa. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Đợt được lưu với đủ các mốc: đăng ký, đợt đánh giá 1, đợt đánh giá 2, nộp báo cáo cuối, phản biện, bảo vệ, hạn nhập điểm và công bố. \newline
+(2) Mỗi sinh viên trong đợt có trạng thái điều kiện làm đồ án. \newline
+(3) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị nhập tên đợt và năm học. \newline
+2. Quản trị nhập các mốc thời gian. \newline
+3. Hệ thống kiểm tra các mốc tăng dần theo thời gian. \newline
+4. Quản trị tải lên tệp số tín chỉ còn lại của sinh viên. \newline
+5. Quản trị thiết lập hạn mức hướng dẫn cho từng giảng viên (mặc định lấy từ tệp cấu hình). \newline
+6. Hệ thống thực hiện Kiểm tra điều kiện làm đồ án (UC21, \textless\textless include\textgreater\textgreater{}). \newline
+7. Hệ thống lưu, mở đợt và ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+T1. Các mốc không tăng dần: báo lỗi, không lưu. \newline
+T2. Tệp tín chỉ sai định dạng hoặc có mã sinh viên không tồn tại: báo lỗi tại dòng đó. \newline
+T3. Quản trị điều chỉnh mốc chưa qua khi đợt đang diễn ra: UC06 tính lại thời điểm nhắc và khóa. \newline
+T4. Quản trị cập nhật số tín chỉ: hệ thống chạy lại UC21. \\
+\hline
+
+\end{longtable}
+
+% ================= UC20 =================
+\subsubsection*{20. Thống kê và lưu trữ (UC20)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Thống kê và lưu trữ \\
+\hline
+
+\textbf{Chức năng} &
+Quản trị xem thống kê theo đợt và lưu trữ hồ sơ khi kết thúc đợt. \\
+\hline
+
+\textbf{Tác nhân} &
+Quản trị \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị mở chức năng Thống kê, hoặc chọn Kết thúc đợt. \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Quản trị đã đăng nhập. \newline
+(2) Đợt đã được tạo. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Số liệu thống kê được hiển thị hoặc xuất ra tệp. \newline
+(2) Khi kết thúc đợt: hồ sơ đồ án, tin nhắn và điểm chuyển sang chế độ chỉ đọc. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Quản trị chọn đợt. \newline
+2. Hệ thống tổng hợp số sinh viên đủ điều kiện, đã có giảng viên hướng dẫn, tình hình nộp bài từng đợt, số nhận xét chưa cập nhật đúng hạn, số sinh viên mỗi giảng viên hướng dẫn và phân bố điểm. \newline
+3. Hệ thống hiển thị bảng và biểu đồ; quản trị có thể xuất tệp. \newline
+4. Khi kết thúc đợt, quản trị chọn Lưu trữ; hệ thống chuyển dữ liệu của đợt sang chế độ chỉ đọc. \\
+\hline
+
+\textbf{Luồng thay thế} &
+U1. Đợt chưa có dữ liệu: hiển thị các chỉ số bằng 0. \newline
+U2. Còn đồ án chưa công bố kết quả: không cho lưu trữ đợt. \\
+\hline
+
+\end{longtable}
+
+% ================= UC21 =================
+\subsubsection*{21. Kiểm tra điều kiện làm đồ án (UC21)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Kiểm tra điều kiện làm đồ án \\
+\hline
+
+\textbf{Chức năng} &
+Hệ thống xác định sinh viên đủ điều kiện làm đồ án khi số tín chỉ còn lại nhỏ hơn hoặc bằng 8. \\
+\hline
+
+\textbf{Tác nhân} &
+Hệ thống \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị nhập hoặc cập nhật tín chỉ trong UC19, hoặc sinh viên mở chức năng đăng ký trong UC01 (cả hai use case \textless\textless include\textgreater\textgreater{} use case này). \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Đợt có dữ liệu số tín chỉ còn lại của sinh viên. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Sinh viên có trạng thái Đủ điều kiện hoặc Không đủ điều kiện trong đợt. \newline
+(2) Kết quả được trả về use case gọi. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống lấy số tín chỉ còn lại của sinh viên. \newline
+2. Hệ thống so sánh với ngưỡng trong tệp cấu hình (8 tín chỉ). \newline
+3. Nếu nhỏ hơn hoặc bằng ngưỡng thì Đủ điều kiện, ngược lại thì Không đủ điều kiện. \newline
+4. Hệ thống lưu trạng thái và trả kết quả. \\
+\hline
+
+\textbf{Luồng thay thế} &
+V1. Sinh viên chưa có dữ liệu tín chỉ: xếp Không đủ điều kiện và báo quản trị bổ sung. \\
+\hline
+
+\end{longtable}
+
+% ================= UC22 =================
+\subsubsection*{22. Chuyển đánh giá phản biện cho hội đồng (UC22)}
+\begin{longtable}{|L{4cm}|L{11cm}|}
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{85C79A}
+\textbf{Nội dung} & \textbf{Mô tả} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Tên use case} & Chuyển đánh giá phản biện cho hội đồng \\
+\hline
+
+\textbf{Chức năng} &
+Hệ thống tự động cấp cho các thành viên hội đồng quyền xem báo cáo cuối và đánh giá phản biện của các đồ án được xếp vào hội đồng. \\
+\hline
+
+\textbf{Tác nhân} &
+Hệ thống; Giảng viên hội đồng (bên nhận) \\
+\hline
+
+\textbf{Sự kiện kích hoạt} &
+Quản trị lưu hội đồng bảo vệ (UC13 \textless\textless include\textgreater\textgreater{} use case này). \\
+\hline
+
+\textbf{Tiền điều kiện} &
+(1) Hội đồng vừa được lưu. \newline
+(2) Các đồ án được xếp đã có đánh giá phản biện được công bố. \\
+\hline
+
+\textbf{Hậu điều kiện} &
+(1) Ba thành viên hội đồng xem được báo cáo cuối và đánh giá phản biện ở chế độ chỉ đọc. \newline
+(2) Thao tác được ghi nhật ký. \\
+\hline
+
+\textbf{Luồng cơ bản} &
+1. Hệ thống nhận hội đồng và danh sách đồ án từ UC13. \newline
+2. Hệ thống lấy báo cáo cuối và đánh giá phản biện của từng đồ án. \newline
+3. Hệ thống cấp quyền xem chỉ đọc cho ba thành viên hội đồng. \newline
+4. Hệ thống ghi nhật ký. \\
+\hline
+
+\textbf{Luồng thay thế} &
+W1. Quản trị đổi thành viên hội đồng trước buổi bảo vệ: hệ thống thu hồi quyền xem của người cũ và cấp cho người mới. \\
+\hline
+
+\end{longtable}

@@ -1,0 +1,931 @@
+\newpage
+\section{Tổng kết các class cần xây dựng}
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{|L{1.0cm}|L{2.4cm}|L{3.8cm}|L{8.3cm}|}
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{STT} & \textbf{Loại} & \textbf{Tên class} & \textbf{Properties \& Methods cần thiết} \\
+\hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{FFC0CB}
+\textbf{STT} & \textbf{Loại} & \textbf{Tên class} & \textbf{Properties \& Methods cần thiết} \\
+\hline
+\endhead
+
+\hline
+\endfoot
+
+1 & Boundary & \texttt{LoginUI} &
+\textbf{Props:} \texttt{email}, \texttt{password}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{login\allowbreak(email, password)}
+\newline -- \texttt{showDashboard\allowbreak(dashboard)}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+2 & Boundary & \texttt{Account\allowbreak ManagementUI} &
+\textbf{Props:} \texttt{selectedUserId}, \texttt{importFile}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createAccount\allowbreak(info)}
+\newline -- \texttt{importAccounts\allowbreak(file)}
+\newline -- \texttt{updateAccount\allowbreak(userId, info)}
+\newline -- \texttt{lockAccount\allowbreak(userId)}
+\newline -- \texttt{unlockAccount\allowbreak(userId)}
+\newline -- \texttt{resetPassword\allowbreak(userId)}
+\newline -- \texttt{showImportResult\allowbreak(result)}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+3 & Boundary & \texttt{CatalogUI} &
+\textbf{Props:} \texttt{catalogType}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{addItem\allowbreak(code, name)}
+\newline -- \texttt{updateItem\allowbreak(id, code, name)}
+\newline -- \texttt{deactivateItem\allowbreak(id)}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+4 & Controller & \texttt{AuthController} &
+\textbf{Props:} \texttt{userRepo}, \texttt{passwordHasher}, \texttt{sessionManager}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{login\allowbreak(email, password): Session}
+\newline -- \texttt{logout\allowbreak(sessionId)}
+\newline -- \texttt{resolveRoles\allowbreak(user): List<Role>} \\
+\hline
+
+5 & Controller & \texttt{Account\allowbreak Controller} &
+\textbf{Props:} \texttt{userRepo}, \texttt{passwordHasher}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createAccount\allowbreak(info)}
+\newline -- \texttt{importAccounts\allowbreak(file): ImportResult}
+\newline -- \texttt{updateAccount\allowbreak(userId, info)}
+\newline -- \texttt{lockAccount\allowbreak(userId)}
+\newline -- \texttt{unlockAccount\allowbreak(userId)}
+\newline -- \texttt{resetPassword\allowbreak(userId)} \\
+\hline
+
+6 & Controller & \texttt{Catalog\allowbreak Controller} &
+\textbf{Props:} \texttt{departmentRepo}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{addItem\allowbreak(code, name)}
+\newline -- \texttt{updateItem\allowbreak(id, code, name)}
+\newline -- \texttt{deactivateItem\allowbreak(id)} \\
+\hline
+
+7 & Service & \texttt{PasswordHasher} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{hash\allowbreak(password): String}
+\newline -- \texttt{verify\allowbreak(password, hash): bool} \\
+\hline
+
+8 & Service & \texttt{SessionManager} &
+\textbf{Props:} \texttt{maxFailedLogins} (đọc từ \texttt{SystemConfig})
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createSession\allowbreak(user): Session}
+\newline -- \texttt{recordFailedLogin\allowbreak(email)}
+\newline -- \texttt{isTemporarilyLocked\allowbreak(email): bool} \\
+\hline
+
+9 & Entity (abstract) & \texttt{User} &
+\textbf{Props:} \texttt{userId}, \texttt{fullName}, \texttt{email}, \texttt{passwordHash}, \texttt{status}, \texttt{departmentId}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{lock\allowbreak()}
+\newline -- \texttt{unlock\allowbreak()}
+\newline -- \texttt{isActive\allowbreak(): bool}
+\newline -- \texttt{getRole\allowbreak(): Role} (abstract) \\
+\hline
+
+10 & Entity & \texttt{Student} &
+\textbf{Props:} (kế thừa \texttt{User}) \texttt{studentCode}, \texttt{remainingCredits}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getRemainingCredits\allowbreak(roundId): int}
+\newline -- \texttt{getRole\allowbreak(): Role} \\
+\hline
+
+11 & Entity & \texttt{Lecturer} &
+\textbf{Props:} (kế thừa \texttt{User}) \texttt{lecturerCode}, \texttt{academicTitle}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getRolesOn\allowbreak(thesisId): List<ThesisRole>}
+\newline -- \texttt{getRole\allowbreak(): Role} \\
+\hline
+
+12 & Entity & \texttt{Admin} &
+\textbf{Props:} (kế thừa \texttt{User})
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getRole\allowbreak(): Role} \\
+\hline
+
+13 & Entity & \texttt{Department} &
+\textbf{Props:} \texttt{departmentId}, \texttt{code}, \texttt{name}, \texttt{faculty}, \texttt{active}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{deactivate\allowbreak()} \\
+\hline
+
+14 & Enum & \texttt{Role} &
+\textbf{Giá trị:} \texttt{STUDENT}, \texttt{LECTURER}, \texttt{ADMIN} \\
+\hline
+
+15 & Enum & \texttt{ThesisRole} &
+\textbf{Giá trị:} \texttt{SUPERVISOR}, \texttt{REVIEWER}, \texttt{COMMITTEE} \\
+\hline
+
+16 & DTO & \texttt{Session} &
+\textbf{Props:} \texttt{sessionId}, \texttt{userId}, \texttt{roles}, \texttt{createdAt}, \texttt{expiresAt}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+17 & DTO & \texttt{ImportResult} &
+\textbf{Props:} \texttt{successCount}, \texttt{errorRows: List<RowError>}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+18 & Repository (interface) & \texttt{IUserRepository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findById\allowbreak(id)}
+\newline -- \texttt{findByEmail\allowbreak(email)}
+\newline -- \texttt{existsByEmail\allowbreak(email): bool}
+\newline -- \texttt{save\allowbreak(user)} \\
+\hline
+
+19 & Repository (interface) & \texttt{IDepartment\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findAll\allowbreak()}
+\newline -- \texttt{findByCode\allowbreak(code)}
+\newline -- \texttt{isInUse\allowbreak(id): bool}
+\newline -- \texttt{save\allowbreak(item)} \\
+\hline
+
+20 & Boundary & \texttt{ThesisRoundUI} &
+\textbf{Props:} \texttt{roundName}, \texttt{milestones}, \texttt{creditFile}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createRound\allowbreak(name, year)}
+\newline -- \texttt{setMilestones\allowbreak(milestones)}
+\newline -- \texttt{uploadCredits\allowbreak(file)}
+\newline -- \texttt{setQuota\allowbreak(lecturerId, quota)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(round)} \\
+\hline
+
+21 & Controller & \texttt{ThesisRound\allowbreak Controller} &
+\textbf{Props:} \texttt{roundRepo}, \texttt{eligibilityChecker}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createRound\allowbreak(name, year)}
+\newline -- \texttt{setMilestones\allowbreak(roundId, milestones)}
+\newline -- \texttt{importCredits\allowbreak(roundId, file)}
+\newline -- \texttt{setQuota\allowbreak(roundId, lecturerId, quota)}
+\newline -- \texttt{openRound\allowbreak(roundId)} \\
+\hline
+
+22 & Service & \texttt{Eligibility\allowbreak Checker} &
+\textbf{Props:} \texttt{config: SystemConfig}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{checkEligibility\allowbreak(studentId, roundId): bool}
+\newline -- \texttt{recheckAll\allowbreak(roundId)} (UC21) \\
+\hline
+
+23 & Service & \texttt{Deadline\allowbreak Scheduler} &
+\textbf{Props:} \texttt{roundRepo}, \texttt{notificationService}, \texttt{timeProvider}, \texttt{config}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{runDaily\allowbreak()}
+\newline -- \texttt{sendReminders\allowbreak(milestone)}
+\newline -- \texttt{lockSubmissions\allowbreak(milestone)}
+\newline -- \texttt{reschedule\allowbreak(roundId)} (UC06, actor Hệ thống) \\
+\hline
+
+24 & Entity & \texttt{ThesisRound} &
+\textbf{Props:} \texttt{roundId}, \texttt{name}, \texttt{academicYear}, \texttt{status}, \texttt{milestones: List<Milestone>}, \texttt{quotas: List<SupervisionQuota>}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{isRegistrationOpen\allowbreak(now): bool}
+\newline -- \texttt{getDeadline\allowbreak(period)}
+\newline -- \texttt{getReviewDeadline\allowbreak(period)}
+\newline -- \texttt{getLecturersWithQuota\allowbreak()}
+\newline -- \texttt{hasQuota\allowbreak(lecturerId): bool}
+\newline -- \texttt{increaseSupervisedCount\allowbreak(lecturerId)}
+\newline -- \texttt{validateMilestones\allowbreak(): bool}
+\newline -- \texttt{archive\allowbreak()} \\
+\hline
+
+25 & Entity & \texttt{Milestone} &
+\textbf{Props:} \texttt{type: MilestoneType}, \texttt{deadline}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{isPassed\allowbreak(now): bool}
+\newline -- \texttt{daysLeft\allowbreak(now): int} \\
+\hline
+
+26 & Entity & \texttt{Supervision\allowbreak Quota} &
+\textbf{Props:} \texttt{lecturerId}, \texttt{maxStudents}, \texttt{acceptedCount}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{hasRoom\allowbreak(): bool}
+\newline -- \texttt{increase\allowbreak()} \\
+\hline
+
+27 & Enum & \texttt{MilestoneType} &
+\textbf{Giá trị:} \texttt{REGISTRATION}, \texttt{SUBMIT\_P1}, \texttt{REVIEW\_P1}, \texttt{SUBMIT\_P2}, \texttt{REVIEW\_P2}, \texttt{FINAL\_REPORT}, \texttt{REVIEWING}, \texttt{DEFENSE}, \texttt{SCORE\_ENTRY}, \texttt{PUBLISH} \\
+\hline
+
+28 & Repository (interface) & \texttt{IThesisRound\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getCurrent\allowbreak()}
+\newline -- \texttt{findById\allowbreak(id)}
+\newline -- \texttt{save\allowbreak(round)} \\
+\hline
+
+29 & Boundary & \texttt{RegistrationUI} &
+\textbf{Props:} \texttt{studentId}, \texttt{selectedLecturerId}, \texttt{message}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openRegistration\allowbreak(studentId)}
+\newline -- \texttt{submitRequest\allowbreak(studentId, lecturerId, message)}
+\newline -- \texttt{showLecturerList\allowbreak(lecturers)}
+\newline -- \texttt{showNotAvailable\allowbreak(reason)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(request)} \\
+\hline
+
+30 & Boundary & \texttt{RequestReviewUI} &
+\textbf{Props:} \texttt{lecturerId}, \texttt{selectedRequestId}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showRequests\allowbreak(requests)}
+\newline -- \texttt{showRequestDetail\allowbreak(request)}
+\newline -- \texttt{approve\allowbreak(requestId)}
+\newline -- \texttt{reject\allowbreak(requestId, reason)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()} \\
+\hline
+
+31 & Boundary & \texttt{ChatUI} &
+\textbf{Props:} \texttt{chatId}, \texttt{draftMessage}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openChat\allowbreak(chatId)}
+\newline -- \texttt{send\allowbreak(content, files)}
+\newline -- \texttt{showHistory\allowbreak(messages)}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+32 & Boundary & \texttt{SubmissionUI} &
+\textbf{Props:} \texttt{thesisId}, \texttt{period}, \texttt{summary}, \texttt{files}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{submit\allowbreak(studentId, thesisId, period, summary, files)}
+\newline -- \texttt{submitFinal\allowbreak(studentId, thesisId, title, pdf)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(submission)} \\
+\hline
+
+33 & Boundary & \texttt{Progress\allowbreak ReviewUI} &
+\textbf{Props:} \texttt{thesisId}, \texttt{period}, \texttt{content}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showSubmission\allowbreak(submission)}
+\newline -- \texttt{saveDraft\allowbreak(thesisId, period, content)}
+\newline -- \texttt{publish\allowbreak(thesisId, period, content)}
+\newline -- \texttt{showSaved\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()} \\
+\hline
+
+34 & Boundary & \texttt{ThesisViewUI} &
+\textbf{Props:} \texttt{studentId}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openMyThesis\allowbreak(studentId)}
+\newline -- \texttt{showComments\allowbreak(comments)}
+\newline -- \texttt{showResult\allowbreak(result)} \\
+\hline
+
+35 & Controller & \texttt{Registration\allowbreak Controller} &
+\textbf{Props:} \texttt{eligibilityChecker}, \texttt{requestRepo}, \texttt{roundRepo}, \texttt{thesisRepo}, \texttt{chatRepo}, \texttt{notificationService}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openRegistration\allowbreak(studentId)}
+\newline -- \texttt{submitRequest\allowbreak(studentId, lecturerId, message)}
+\newline -- \texttt{getPendingRequests\allowbreak(lecturerId)}
+\newline -- \texttt{getRequestDetail\allowbreak(requestId, lecturerId)}
+\newline -- \texttt{approve\allowbreak(requestId, lecturerId)}
+\newline -- \texttt{reject\allowbreak(requestId, reason)} \\
+\hline
+
+36 & Controller & \texttt{ChatController} &
+\textbf{Props:} \texttt{chatRepo}, \texttt{fileStorage}, \texttt{notificationService}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openChat\allowbreak(chatId, userId)}
+\newline -- \texttt{sendMessage\allowbreak(chatId, senderId, content, files)} \\
+\hline
+
+37 & Controller & \texttt{Submission\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{submissionRepo}, \texttt{commentRepo}, \texttt{roundRepo}, \texttt{fileStorage}, \texttt{notificationService}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{submit\allowbreak(studentId, thesisId, period, summary, files)}
+\newline -- \texttt{submitFinal\allowbreak(studentId, thesisId, title, pdf)} \\
+\hline
+
+38 & Controller & \texttt{Progress\allowbreak Comment\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{submissionRepo}, \texttt{commentRepo}, \texttt{roundRepo}, \texttt{notificationService}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openPeriod\allowbreak(thesisId, period, lecturerId)}
+\newline -- \texttt{saveDraft\allowbreak(thesisId, period, content)}
+\newline -- \texttt{publish\allowbreak(thesisId, period, content)} \\
+\hline
+
+39 & Controller & \texttt{ThesisView\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{commentRepo}, \texttt{reviewRepo}, \texttt{resultRepo}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getMyThesis\allowbreak(studentId): ThesisView} \\
+\hline
+
+40 & Service & \texttt{FileStorage} &
+\textbf{Props:} \texttt{allowedTypes}, \texttt{maxFileSize}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{validate\allowbreak(files): bool}
+\newline -- \texttt{store\allowbreak(files): List<FileRef>} \\
+\hline
+
+41 & Entity & \texttt{Supervision\allowbreak Request} &
+\textbf{Props:} \texttt{requestId}, \texttt{studentId}, \texttt{lecturerId}, \texttt{roundId}, \texttt{message}, \texttt{status: RequestStatus}, \texttt{rejectReason}, \texttt{createdAt}, \texttt{decidedAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, lecturerId, message)}
+\newline -- \texttt{approve\allowbreak()}
+\newline -- \texttt{reject\allowbreak(reason)} \\
+\hline
+
+42 & Entity & \texttt{Thesis} &
+\textbf{Props:} \texttt{thesisId}, \texttt{studentId}, \texttt{supervisorId}, \texttt{reviewerId}, \texttt{committeeId}, \texttt{roundId}, \texttt{officialTitle}, \texttt{status: ThesisStatus}, \texttt{notEligibleReason}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, supervisorId)}
+\newline -- \texttt{isSupervisor\allowbreak(lecturerId): bool}
+\newline -- \texttt{isOwnedBy\allowbreak(studentId): bool}
+\newline -- \texttt{markEligible\allowbreak()}
+\newline -- \texttt{markNotEligible\allowbreak(reason)}
+\newline -- \texttt{setReviewer\allowbreak(reviewerId)}
+\newline -- \texttt{assignCommittee\allowbreak(committeeId)} \\
+\hline
+
+43 & Entity & \texttt{ChatBox} &
+\textbf{Props:} \texttt{chatId}, \texttt{thesisId}, \texttt{memberIds} (đúng 2), \texttt{readOnly}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(studentId, lecturerId, thesisId)}
+\newline -- \texttt{isMember\allowbreak(userId): bool}
+\newline -- \texttt{addMessage\allowbreak(message)}
+\newline -- \texttt{setReadOnly\allowbreak()} \\
+\hline
+
+44 & Entity & \texttt{Message} &
+\textbf{Props:} \texttt{messageId}, \texttt{senderId}, \texttt{content}, \texttt{attachments: List<FileRef>}, \texttt{sentAt}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+45 & Entity & \texttt{Submission} &
+\textbf{Props:} \texttt{submissionId}, \texttt{thesisId}, \texttt{period}, \texttt{summary}, \texttt{fileRefs}, \texttt{submittedAt}, \texttt{isOfficial}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createOrReplace\allowbreak(thesisId, period, summary, fileRefs, now)} \\
+\hline
+
+46 & Entity & \texttt{FinalReport} &
+\textbf{Props:} (kế thừa \texttt{Submission}) \texttt{officialTitle}, \texttt{pdfRef}, \texttt{titleLocked}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{lockTitle\allowbreak()} \\
+\hline
+
+47 & Entity & \texttt{Progress\allowbreak Comment} &
+\textbf{Props:} \texttt{commentId}, \texttt{thesisId}, \texttt{period}, \texttt{content}, \texttt{status: CommentStatus}, \texttt{studentSubmitted}, \texttt{publishedAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{saveDraft\allowbreak(content)}
+\newline -- \texttt{publish\allowbreak(content, now)}
+\newline -- \texttt{isPublished\allowbreak(): bool} \\
+\hline
+
+48 & DTO & \texttt{FileRef} &
+\textbf{Props:} \texttt{fileId}, \texttt{fileName}, \texttt{size}, \texttt{path}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+49 & DTO & \texttt{ThesisView} &
+\textbf{Props:} \texttt{thesis}, \texttt{comments}, \texttt{reviewEvaluation}, \texttt{result}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+50 & Enum & \texttt{RequestStatus} &
+\textbf{Giá trị:} \texttt{PENDING}, \texttt{APPROVED}, \texttt{REJECTED} \\
+\hline
+
+51 & Enum & \texttt{ThesisStatus} &
+\textbf{Giá trị:} \texttt{IN\_PROGRESS}, \texttt{FINAL\_SUBMITTED}, \texttt{ELIGIBLE}, \texttt{NOT\_ELIGIBLE}, \texttt{UNDER\_REVIEW}, \texttt{READY\_FOR\_DEFENSE}, \texttt{DEFENDED}, \texttt{PUBLISHED} \\
+\hline
+
+52 & Enum & \texttt{CommentStatus} &
+\textbf{Giá trị:} \texttt{DRAFT}, \texttt{PUBLISHED} \\
+\hline
+
+53 & Repository (interface) & \texttt{ISupervision\allowbreak Request\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getById\allowbreak(id)}
+\newline -- \texttt{findPendingByLecturer\allowbreak(lecturerId)}
+\newline -- \texttt{hasActiveRequest\allowbreak(studentId, roundId): bool}
+\newline -- \texttt{save\allowbreak(request)} \\
+\hline
+
+54 & Repository (interface) & \texttt{IThesis\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getThesis\allowbreak(thesisId)}
+\newline -- \texttt{findByStudent\allowbreak(studentId)}
+\newline -- \texttt{findEligibleWithoutReviewer\allowbreak(roundId)}
+\newline -- \texttt{findDefended\allowbreak(roundId)}
+\newline -- \texttt{save\allowbreak(thesis)} \\
+\hline
+
+55 & Repository (interface) & \texttt{ISubmission\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findOfficial\allowbreak(thesisId, period)}
+\newline -- \texttt{getOfficialFinal\allowbreak(thesisId)}
+\newline -- \texttt{save\allowbreak(submission)} \\
+\hline
+
+56 & Repository (interface) & \texttt{IProgress\allowbreak Comment\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{find\allowbreak(thesisId, period)}
+\newline -- \texttt{getPublished\allowbreak(thesisId)}
+\newline -- \texttt{isPublished\allowbreak(thesisId, period): bool}
+\newline -- \texttt{save\allowbreak(comment)} \\
+\hline
+
+57 & Repository (interface) & \texttt{IChatRepository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findById\allowbreak(chatId)}
+\newline -- \texttt{findByThesis\allowbreak(thesisId)}
+\newline -- \texttt{save\allowbreak(chat)} \\
+\hline
+
+58 & Boundary & \texttt{Defense\allowbreak ApprovalUI} &
+\textbf{Props:} \texttt{thesisId}, \texttt{decision}, \texttt{reason}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showDossier\allowbreak(finalReport, comments)}
+\newline -- \texttt{approve\allowbreak(thesisId)}
+\newline -- \texttt{reject\allowbreak(thesisId, reason)}
+\newline -- \texttt{enterScore\allowbreak(value)}
+\newline -- \texttt{showScoreSaved\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()} \\
+\hline
+
+59 & Boundary & \texttt{Reviewer\allowbreak AssignmentUI} &
+\textbf{Props:} \texttt{roundId}, \texttt{selectedThesisId}, \texttt{selectedReviewerId}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showTheses\allowbreak(theses)}
+\newline -- \texttt{assign\allowbreak(thesisId, reviewerId)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(assignment)} \\
+\hline
+
+60 & Boundary & \texttt{Review\allowbreak EvaluationUI} &
+\textbf{Props:} \texttt{thesisId}, \texttt{content}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showDossier\allowbreak(finalReport, comments)}
+\newline -- \texttt{saveDraft\allowbreak(content)}
+\newline -- \texttt{publish\allowbreak(content)}
+\newline -- \texttt{enterScore\allowbreak(value)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak()} \\
+\hline
+
+61 & Boundary & \texttt{CommitteeUI} &
+\textbf{Props:} \texttt{chairId}, \texttt{secretaryId}, \texttt{memberId}, \texttt{timeSlot}, \texttt{thesisIds}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createCommittee\allowbreak(chairId, secretaryId, memberId, timeSlot, thesisIds)}
+\newline -- \texttt{updateMember\allowbreak(committeeId, oldId, newId)}
+\newline -- \texttt{showError\allowbreak(message)}
+\newline -- \texttt{showSuccess\allowbreak(committee, rejectedTheses)} \\
+\hline
+
+62 & Controller & \texttt{Defense\allowbreak Eligibility\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{submissionRepo}, \texttt{commentRepo}, \texttt{notificationService}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openThesis\allowbreak(thesisId, lecturerId)}
+\newline -- \texttt{approve\allowbreak(thesisId, lecturerId)}
+\newline -- \texttt{reject\allowbreak(thesisId, lecturerId, reason)} \\
+\hline
+
+63 & Controller & \texttt{Review\allowbreak Assignment\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{reviewRepo}, \texttt{reviewAccessService}, \texttt{chatRepo}, \texttt{notificationService}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getWaitingTheses\allowbreak(roundId)}
+\newline -- \texttt{assign\allowbreak(thesisId, reviewerId)} \\
+\hline
+
+64 & Controller & \texttt{Review\allowbreak Evaluation\allowbreak Controller} &
+\textbf{Props:} \texttt{reviewRepo}, \texttt{thesisRepo}, \texttt{notificationService}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{openThesis\allowbreak(thesisId, reviewerId)}
+\newline -- \texttt{saveDraft\allowbreak(thesisId, content)}
+\newline -- \texttt{publish\allowbreak(thesisId, content)} \\
+\hline
+
+65 & Controller & \texttt{Committee\allowbreak Controller} &
+\textbf{Props:} \texttt{committeeRepo}, \texttt{thesisRepo}, \texttt{reviewRepo}, \texttt{committeeAccessService}, \texttt{notificationService}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createCommittee\allowbreak(chairId, secretaryId, memberId, timeSlot, thesisIds)}
+\newline -- \texttt{validateRoles\allowbreak(chairId, secretaryId, memberId): bool}
+\newline -- \texttt{updateMember\allowbreak(committeeId, oldId, newId)} \\
+\hline
+
+66 & Service & \texttt{ReviewAccess\allowbreak Service} &
+\textbf{Props:} \texttt{accessRepo}, \texttt{submissionRepo}, \texttt{commentRepo}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{grantReadAccess\allowbreak(reviewerId, thesisId): bool} (UC11) \\
+\hline
+
+67 & Service & \texttt{Committee\allowbreak AccessService} &
+\textbf{Props:} \texttt{accessRepo}, \texttt{submissionRepo}, \texttt{reviewRepo}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{grantReadAccess\allowbreak(memberIds, theses)}
+\newline -- \texttt{revokeAccess\allowbreak(lecturerId, committeeId)} (UC22) \\
+\hline
+
+68 & Entity & \texttt{Review\allowbreak Assignment} &
+\textbf{Props:} \texttt{assignmentId}, \texttt{thesisId}, \texttt{reviewerId}, \texttt{assignedAt}, \texttt{status}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, reviewerId, now)}
+\newline -- \texttt{cancel\allowbreak()} \\
+\hline
+
+69 & Entity & \texttt{Review\allowbreak Evaluation} &
+\textbf{Props:} \texttt{evaluationId}, \texttt{thesisId}, \texttt{reviewerId}, \texttt{content}, \texttt{status: CommentStatus}, \texttt{publishedAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{saveDraft\allowbreak(content)}
+\newline -- \texttt{publish\allowbreak(now)}
+\newline -- \texttt{isPublished\allowbreak(): bool} \\
+\hline
+
+70 & Entity & \texttt{Committee} &
+\textbf{Props:} \texttt{committeeId}, \texttt{timeSlot}, \texttt{members: List<CommitteeMember>}, \texttt{theses: List<Thesis>}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(members, timeSlot, theses)}
+\newline -- \texttt{replaceMember\allowbreak(oldId, newId)}
+\newline -- \texttt{getMemberIds\allowbreak()} \\
+\hline
+
+71 & Entity & \texttt{CommitteeMember} &
+\textbf{Props:} \texttt{lecturerId}, \texttt{role: CommitteeRole}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+72 & Entity & \texttt{AccessGrant} &
+\textbf{Props:} \texttt{granteeId}, \texttt{resourceType}, \texttt{resourceId}, \texttt{grantedAt}, \texttt{revokedAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{revoke\allowbreak(now)}
+\newline -- \texttt{isActive\allowbreak(): bool} \\
+\hline
+
+73 & Enum & \texttt{CommitteeRole} &
+\textbf{Giá trị:} \texttt{CHAIR}, \texttt{SECRETARY}, \texttt{MEMBER} \\
+\hline
+
+74 & Repository (interface) & \texttt{IReview\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findAssignment\allowbreak(thesisId)}
+\newline -- \texttt{findEvaluation\allowbreak(thesisId)}
+\newline -- \texttt{isPublished\allowbreak(thesisId): bool}
+\newline -- \texttt{save\allowbreak(entity)} \\
+\hline
+
+75 & Repository (interface) & \texttt{ICommittee\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findById\allowbreak(id)}
+\newline -- \texttt{hasScheduleConflict\allowbreak(memberIds, timeSlot): bool}
+\newline -- \texttt{save\allowbreak(committee)} \\
+\hline
+
+76 & Repository (interface) & \texttt{IAccessGrant\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{save\allowbreak(grant)}
+\newline -- \texttt{findActive\allowbreak(granteeId, resourceId)}
+\newline -- \texttt{revokeAll\allowbreak(granteeId, scopeId)} \\
+\hline
+
+77 & Boundary & \texttt{ScoreEntryUI} &
+\textbf{Props:} \texttt{thesisId}, \texttt{value}, \texttt{comment}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{enterScore\allowbreak(thesisId, value, comment)}
+\newline -- \texttt{showScoreSaved\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+78 & Boundary & \texttt{ResultUI} &
+\textbf{Props:} \texttt{roundId}, \texttt{drafts}, \texttt{missingList}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{aggregate\allowbreak(roundId)}
+\newline -- \texttt{showScoreTable\allowbreak(drafts, missingList)}
+\newline -- \texttt{publish\allowbreak(roundId)}
+\newline -- \texttt{editPublished\allowbreak(resultId, values)}
+\newline -- \texttt{showSuccess\allowbreak()} \\
+\hline
+
+79 & Boundary & \texttt{StatisticsUI} &
+\textbf{Props:} \texttt{roundId}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{showStatistics\allowbreak(stats)}
+\newline -- \texttt{exportFile\allowbreak(format)}
+\newline -- \texttt{archiveRound\allowbreak()}
+\newline -- \texttt{showError\allowbreak(message)} \\
+\hline
+
+80 & Controller & \texttt{ScoreController} &
+\textbf{Props:} \texttt{scoreRepo}, \texttt{thesisRepo}, \texttt{roundRepo}, \texttt{timeProvider}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{enterScore\allowbreak(thesisId, lecturerId, value, comment)} (UC14: xác định loại điểm theo vai trò)
+\newline -- \texttt{updateScore\allowbreak(scoreId, value)} \\
+\hline
+
+81 & Controller & \texttt{ResultController} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{scoreRepo}, \texttt{resultRepo}, \texttt{scoringPolicy}, \texttt{notificationService}, \texttt{auditLogger}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{aggregate\allowbreak(roundId)}
+\newline -- \texttt{publish\allowbreak(roundId, adminId)}
+\newline -- \texttt{addToMissingList\allowbreak(thesisId, missingLecturers)}
+\newline -- \texttt{editPublished\allowbreak(resultId, values)} \\
+\hline
+
+82 & Controller & \texttt{Statistics\allowbreak Controller} &
+\textbf{Props:} \texttt{thesisRepo}, \texttt{submissionRepo}, \texttt{scoreRepo}, \texttt{roundRepo}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getStatistics\allowbreak(roundId): RoundStatistics}
+\newline -- \texttt{exportFile\allowbreak(roundId, format)}
+\newline -- \texttt{archiveRound\allowbreak(roundId)} \\
+\hline
+
+83 & Entity (abstract) & \texttt{Score} &
+\textbf{Props:} \texttt{scoreId}, \texttt{thesisId}, \texttt{value}, \texttt{enteredBy}, \texttt{enteredAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{setValue\allowbreak(value)} (kiểm tra 0--10, làm tròn 0,1)
+\newline -- \texttt{getType\allowbreak()} (abstract) \\
+\hline
+
+84 & Entity & \texttt{SupervisorScore} &
+\textbf{Props:} (kế thừa \texttt{Score})
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, lecturerId, value)}
+\newline -- \texttt{getType\allowbreak()} \\
+\hline
+
+85 & Entity & \texttt{ReviewerScore} &
+\textbf{Props:} (kế thừa \texttt{Score})
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, lecturerId, value)}
+\newline -- \texttt{getType\allowbreak()} \\
+\hline
+
+86 & Entity & \texttt{DefenseScore\allowbreak Sheet} &
+\textbf{Props:} (kế thừa \texttt{Score}) \texttt{comment}, \texttt{memberRole}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{create\allowbreak(thesisId, lecturerId, value, comment)}
+\newline -- \texttt{getType\allowbreak()} \\
+\hline
+
+87 & Entity & \texttt{ScoringPolicy} &
+\textbf{Props:} \texttt{supervisorWeight}, \texttt{reviewerWeight}, \texttt{committeeWeight}, \texttt{roundingStep = 0,1}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{computeFinal\allowbreak(supervisor, reviewer, committee): double}
+\newline -- \texttt{committeeAverage\allowbreak(sheets): double} \\
+\hline
+
+88 & Entity & \texttt{Result} &
+\textbf{Props:} \texttt{resultId}, \texttt{thesisId}, \texttt{supervisorScore}, \texttt{reviewerScore}, \texttt{committeeScore}, \texttt{finalScore}, \texttt{status}, \texttt{publishedAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{createDraft\allowbreak(thesisId, scores, finalScore)}
+\newline -- \texttt{publish\allowbreak(now)}
+\newline -- \texttt{recalculate\allowbreak(policy)} \\
+\hline
+
+89 & DTO & \texttt{RoundStatistics} &
+\textbf{Props:} \texttt{eligibleCount}, \texttt{supervisedCount}, \texttt{submissionRate}, \texttt{lateComments}, \texttt{studentsPerLecturer}, \texttt{scoreDistribution}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+90 & Repository (interface) & \texttt{IScoreRepository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{getScores\allowbreak(thesisId)}
+\newline -- \texttt{findSheets\allowbreak(thesisId)}
+\newline -- \texttt{save\allowbreak(score)} \\
+\hline
+
+91 & Repository (interface) & \texttt{IResult\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findDraftsByRound\allowbreak(roundId)}
+\newline -- \texttt{findByThesis\allowbreak(thesisId)}
+\newline -- \texttt{save\allowbreak(result)} \\
+\hline
+
+92 & Service & \texttt{Notification\allowbreak Service} &
+\textbf{Props:} \texttt{notificationRepo}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{notify\allowbreak(recipientIds, type, payload)}
+\newline -- \texttt{markRead\allowbreak(notificationId)} \\
+\hline
+
+93 & Service & \texttt{AuditLogger} &
+\textbf{Props:} \texttt{auditRepo}, \texttt{timeProvider}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{log\allowbreak(actorId, action, targetId, detail)} \\
+\hline
+
+94 & Entity & \texttt{Notification} &
+\textbf{Props:} \texttt{notificationId}, \texttt{recipientId}, \texttt{type: NotificationType}, \texttt{content}, \texttt{link}, \texttt{read}, \texttt{createdAt}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{markRead\allowbreak()} \\
+\hline
+
+95 & Entity & \texttt{AuditLog} &
+\textbf{Props:} \texttt{logId}, \texttt{actorId}, \texttt{action}, \texttt{targetId}, \texttt{detail}, \texttt{at}
+\par\vspace{4pt}
+\textbf{Methods:} \texttt{(none)} \\
+\hline
+
+96 & Enum & \texttt{NotificationType} &
+\textbf{Giá trị:} \texttt{NEW\_REQUEST}, \texttt{REQUEST\_APPROVED}, \texttt{REQUEST\_REJECTED}, \texttt{NEW\_MESSAGE}, \texttt{NEW\_SUBMISSION}, \texttt{NEW\_COMMENT}, \texttt{THESIS\_ELIGIBLE}, \texttt{REVIEWER\_ASSIGNED}, \texttt{COMMITTEE\_CREATED}, \texttt{DEADLINE\_REMINDER}, \texttt{RESULT\_PUBLISHED} \\
+\hline
+
+97 & Infrastructure & \texttt{SystemConfig} &
+\textbf{Props:} \texttt{creditThreshold = 8}, \texttt{reminderDays = [3, 1]}, \texttt{maxFileSize}, \texttt{finalReportMaxSize = 100 MB}, \texttt{scoreWeights}, \texttt{maxFailedLogins}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{load\allowbreak(path)}
+\newline -- \texttt{get\allowbreak(key)} \\
+\hline
+
+98 & Infrastructure (interface) & \texttt{TimeProvider} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{now\allowbreak(): DateTime} \\
+\hline
+
+99 & Infrastructure & \texttt{SystemTime\allowbreak Provider} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{now\allowbreak(): DateTime} (cài đặt \texttt{TimeProvider}) \\
+\hline
+
+100 & Repository (interface) & \texttt{INotification\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{findUnread\allowbreak(userId)}
+\newline -- \texttt{save\allowbreak(notification)} \\
+\hline
+
+101 & Repository (interface) & \texttt{IAuditLog\allowbreak Repository} &
+\textbf{Props:} \texttt{(none)}
+\par\vspace{4pt}
+\textbf{Methods:}
+\newline -- \texttt{append\allowbreak(log)}
+\newline -- \texttt{findByTarget\allowbreak(targetId)} \\
+\hline
+
+\end{longtable}
+}
+
+Từ bảng tổng kết trên, ta vẽ được sơ đồ class như bên dưới, với mô tả cơ bản về sơ đồ:
+\begin{enumerate}
+    \item \textbf{\textcolor{red}{Quy ước màu sắc trong sơ đồ}}
+    \begin{itemize}
+        \item \hi{Màu xanh dương nhạt:} Boundary/UI.
+        \item \hi{Màu cam nhạt:} Controller.
+        \item \hi{Màu vàng xanh nhạt:} Service (lớp dịch vụ nghiệp vụ, ví dụ \texttt{EligibilityChecker}, \texttt{NotificationService}).
+        \item \hi{Màu xanh lá nhạt:} Entity, kể cả lớp trừu tượng \texttt{User} và \texttt{Score}.
+        \item \hi{Màu xanh ngọc nhạt:} DTO.
+        \item \hi{Màu tím nhạt:} Interface (các Repository và \texttt{TimeProvider}).
+        \item \hi{Màu xám:} Enum.
+        \item \hi{Màu vàng nhạt:} Infrastructure (\texttt{SystemConfig}, \texttt{SystemTimeProvider}).
+        \item \hi{Nền trắng, viền nét đứt:} lớp thuộc nhóm khác, chỉ vẽ tên để thể hiện liên kết; chi tiết của lớp đó nằm ở sơ đồ nhóm của nó.
+    \end{itemize}
+    \item \textbf{\textcolor{red}{Ký hiệu quan hệ}}
+    \begin{itemize}
+        \item \hi{Nét đứt có mũi tên:} Dependency; nhãn \textless\textless create\textgreater\textgreater{} nghĩa là lớp nguồn tạo ra đối tượng của lớp đích.
+        \item \hi{Nét liền có mũi tên:} Association, kèm bội số ở hai đầu (1, *, 0..1, 0..2, 3).
+        \item \hi{Hình thoi đặc:} Composition (ví dụ \texttt{Thesis} chứa \texttt{Submission}, \texttt{ProgressComment}, \texttt{ChatBox}, \texttt{Score}; \texttt{Committee} chứa đúng 3 \texttt{CommitteeMember}).
+        \item \hi{Hình thoi rỗng:} Aggregation (\texttt{Committee} gồm nhiều \texttt{Thesis}; \texttt{Message} gồm các \texttt{FileRef}).
+        \item \hi{Tam giác rỗng nét liền:} Generalization (\texttt{User} $\rightarrow$ \texttt{Student}, \texttt{Lecturer}, \texttt{Admin}; \texttt{Score} $\rightarrow$ \texttt{SupervisorScore}, \texttt{ReviewerScore}, \texttt{DefenseScoreSheet}; \texttt{Submission} $\rightarrow$ \texttt{FinalReport}).
+        \item \hi{Tam giác rỗng nét đứt:} Realization (\texttt{SystemTimeProvider} cài đặt \texttt{TimeProvider}).
+    \end{itemize}
+    \item \textbf{\textcolor{red}{Nguyên tắc bố cục tổng thể}}
+    \begin{itemize}
+        \item Trong mỗi sơ đồ nhóm, các lớp được sắp xếp theo luồng xử lý từ trái sang phải: \hi{Boundary $\rightarrow$ Controller $\rightarrow$ Service / Repository $\rightarrow$ Entity, Enum, DTO.}
+        \item Các lớp cùng loại giữ cùng một màu trong toàn bộ sơ đồ để dễ nhận diện vai trò.
+        \item Sơ đồ tổng quan (Hình 10) chỉ ghi tên lớp để thấy được cấu trúc 6 nhóm và các quan hệ chính giữa chúng; thuộc tính và phương thức được thể hiện ở Hình 11--16.
+    \end{itemize}
+    \item \textbf{\textcolor{red}{Phân chia theo nghiệp vụ}}
+    \begin{itemize}
+        \item \hi{Nhóm A -- Tài khoản và đăng nhập (UC16, UC17, UC18):} cây kế thừa \texttt{User} và các controller đăng nhập, tài khoản, danh mục.
+        \item \hi{Nhóm B -- Đợt đồ án và điều kiện (UC06, UC19, UC21):} \texttt{ThesisRound} với các \texttt{Milestone} và \texttt{SupervisionQuota}, \texttt{EligibilityChecker} và \texttt{DeadlineScheduler} (actor Hệ thống).
+        \item \hi{Nhóm C -- Đăng ký và hướng dẫn (UC01--UC05, UC07, UC08):} \texttt{Thesis} là lớp trung tâm, nối với \texttt{SupervisionRequest}, \texttt{ChatBox}, \texttt{Submission}, \texttt{ProgressComment}.
+        \item \hi{Nhóm D -- Phản biện và hội đồng (UC09--UC13, UC22):} \texttt{ReviewAssignment}, \texttt{ReviewEvaluation}, \texttt{Committee} và hai dịch vụ cấp quyền xem hồ sơ.
+        \item \hi{Nhóm E -- Điểm và kết quả (UC14, UC15, UC20):} cây kế thừa \texttt{Score}, \texttt{ScoringPolicy} và \texttt{Result}.
+    \end{itemize}
+    \item Các lớp dùng chung (\texttt{NotificationService}, \texttt{AuditLogger}, \texttt{SystemConfig}, \texttt{TimeProvider} và các repository của chúng) được đặt thành nhóm F riêng; các controller ở mọi nhóm phụ thuộc vào nhóm này nên các sơ đồ nhóm A--E vẽ chúng ở dạng lớp ngoài nhóm (viền nét đứt).
+\end{enumerate}
+
+\newpage
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{nội dung/class diam chốt.drawio.png}
+    \label{fig:placeholder}
+\end{figure}
